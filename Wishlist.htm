@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>উইশলিস্ট | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Fixed Uniform Product Card Heights — SAME AS HOME PAGE */
+        .product-card-fixed {
+            height: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        /* Empty state animation */
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-12px) rotate(5deg); }
+        }
+        .float-heart { animation: floatHeart 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- PAGE BANNER -->
+    <section class="pt-10 pb-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="gradient-bg-hero rounded-cute-lg p-8 sm:p-12 relative overflow-hidden shadow-cute-float border border-white text-center">
+            <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-pink-600 mb-4">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+                <span>আপনার পছন্দের তালিকা</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-cuteCharcoal leading-tight">
+                আমার <span class="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">উইশলিস্ট</span>
+            </h1>
+            <p class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
+                আপনার পছন্দের পণ্যগুলো এখানে সেভ করে রাখুন। পরে দেখে নিন, কার্টে যোগ করুন অথবা সরাসরি অর্ডার করুন।
+            </p>
+            <div class="flex flex-wrap gap-2.5 justify-center pt-4">
+                <span class="bg-white/80 text-pink-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-pink-100 shadow-sm">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 fill-pink-500"></i> <span id="banner-count-text">০টি পণ্য</span>
+                </span>
+                <span class="bg-white/80 text-purple-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-purple-100 shadow-sm">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i> সেভ করা আছে
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN WISHLIST CONTENT — EXACT HOME PAGE CARD STYLE -->
+    <section class="py-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div id="wishlist-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white rounded-cute-lg border border-pink-100 shadow-cute-soft">
+            <div class="w-24 h-24 rounded-full bg-pink-100 text-pink-400 flex items-center justify-center mx-auto mb-4 float-heart">
+                <i data-lucide="heart-off" class="w-12 h-12"></i>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-cuteCharcoal mb-2">উইশলিস্ট এখন খালি</h3>
+            <p class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto mb-6">আপনি এখনো কোনো পণ্য সেভ করেননি। পছন্দের পণ্যে হার্ট আইকনে ক্লিক করে সেভ করুন।</p>
+            <a href="#" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm px-7 py-3 rounded-full shadow-cute-glow transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>কালেকশন দেখুন</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- SUMMARY BAR -->
+    <section id="summary-bar" class="hidden py-4 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-teal-50 rounded-cute-lg p-5 sm:p-6 border border-white shadow-cute-soft">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-white text-pink-500 flex items-center justify-center shadow-sm border border-pink-100">
+                        <i data-lucide="heart" class="w-6 h-6 fill-pink-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">মোট উইশলিস্ট</p>
+                        <p id="total-wish" class="text-lg font-extrabold text-cuteCharcoal font-nunito">০টি পণ্য</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 flex-wrap">
+                    <div class="text-right">
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">মোট মূল্য</p>
+                        <p id="total-price" class="text-lg font-extrabold text-pink-600 font-nunito">৳০</p>
+                    </div>
+                    <button onclick="addAllToCart()" class="bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-xs px-5 py-3 rounded-full shadow-cute-glow transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                        <span>সব কার্টে যোগ করুন</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-cute-lg p-8 sm:p-12 text-center shadow-cute-float">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">আরও পণ্য দেখতে চান?</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-xl mx-auto">আমাদের সম্পূর্ণ কালেকশন ঘুরে দেখুন এবং আরও পছন্দের পণ্য খুঁজে নিন।</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 bg-white text-pink-600 font-bold text-sm px-7 py-3 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="grid" class="w-4 h-4"></i>
+                <span>সব কালেকশন দেখুন</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- CART & CHECKOUT DRAWER (Universal) -->
+    <div id="cart-drawer-overlay" onclick="closeCartDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-pastelBg z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-pink-500"></i><h3 class="font-bold text-base text-cuteCharcoal">আপনার শপিং ব্যাগ</h3></div>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-200 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-gradient-to-r from-pink-100 via-purple-100 to-teal-100 px-4 py-2.5 border-b border-pink-100 text-center">
+            <p id="free-shipping-text" class="text-[11px] font-bold text-cuteCharcoal mb-1">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+            <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden"><div id="free-shipping-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-300 w-0"></div></div>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-4 overflow-y-auto space-y-3"></div>
+        <div class="p-5 bg-white border-t border-pink-100 space-y-3.5 shadow-lg rounded-t-cute">
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-gray-500"><span>পণ্য মূল্য:</span><span id="cart-subtotal" class="font-nunito font-semibold">৳০</span></div>
+                <div class="flex justify-between text-gray-500"><span>ডেলিভারি চার্জ:</span><span id="cart-delivery-charge" class="font-nunito text-teal-600 font-semibold">৳৬০</span></div>
+                <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-2 border-t border-dashed"><span>সর্বমোট মূল্য:</span><span id="cart-total" class="font-nunito text-pink-600 text-base">৳০</span></div>
+            </div>
+            <a href="checkout.html" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span>চেকআউটে যান</span>
+            </a>
+        </div>
+    </aside>
+
+    <script>
+        // =====================================================
+        // PRODUCT DATA — SAME AS HOME PAGE (all 6 products)
+        // =====================================================
+        const ALL_PRODUCTS = [
+            { id: 0, name: "গোলাপী প্যাস্টেল সিরামিক মগ", price: 580, origPrice: 750, badge: "সুপার কিউট", rating: "(4.9)", stock: "ইন স্টক", stockColor: "text-teal-600 bg-teal-50 border-teal-100", image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" },
+            { id: 1, name: "কাওয়াই মেকানিক্যাল কীবোর্ড", price: 3450, origPrice: 4200, badge: "হট সেল", rating: "(5.0)", stock: "৫টি অবশিষ্ট", stockColor: "text-amber-600 bg-amber-50 border-amber-100", image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80" },
+            { id: 2, name: "টুলিপ ফ্লাওয়ার নাইট ল্যাম্প", price: 1250, origPrice: 1500, badge: "স্টক সীমিত", rating: "(4.8)", stock: "ইন স্টক", stockColor: "text-teal-600 bg-teal-50 border-teal-100", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, name: "সফট বিয়ার মিনি ব্যাকপ্যাক", price: 1950, origPrice: 2400, badge: "জনপ্রিয়", rating: "(4.9)", stock: "ইন স্টক", stockColor: "text-teal-600 bg-teal-50 border-teal-100", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80" },
+            { id: 4, name: "প্যাস্টেল ডেস্ক অর্গানাইজার", price: 890, origPrice: 1200, badge: "নিউ অ্যারাইভাল", rating: "(5.0)", stock: "ইন স্টক", stockColor: "text-teal-600 bg-teal-50 border-teal-100", image: "https://images.unsplash.com/photo-1584679109597-c656b19974c9?auto=format&fit=crop&w=600&q=80" },
+            { id: 5, name: "ভিন্টেজ প্যাস্টেল হেডফোন", price: 2800, origPrice: 3500, badge: "প্রিমিয়াম", rating: "(4.9)", stock: "ইন স্টক", stockColor: "text-teal-600 bg-teal-50 border-teal-100", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        // localStorage keys (সব পেজে একই)
+        const WISHLIST_KEY = 'pixicore_wishlist';
+        const CART_KEY = 'pixicore_cart';
+
+        let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+        let wishlist = JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[0, 2, 5]');
+
+        // Demo wishlist on first visit
+        if (!localStorage.getItem(WISHLIST_KEY)) {
+            localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+        }
+
+        function toBn(num) {
+            return num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(100%)'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        function saveWishlist() { localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist)); }
+        function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+        // =====================================================
+        // RENDER WISHLIST — EXACT HOME PAGE CARD
+        // =====================================================
+        function renderWishlist() {
+            const container = document.getElementById('wishlist-container');
+            const emptyState = document.getElementById('empty-state');
+            const summaryBar = document.getElementById('summary-bar');
+
+            const items = ALL_PRODUCTS.filter(p => wishlist.includes(p.id));
+
+            if (items.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                summaryBar.classList.add('hidden');
+                document.getElementById('banner-count-text').textContent = '০টি পণ্য';
+                lucide.createIcons();
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            summaryBar.classList.remove('hidden');
+
+            document.getElementById('banner-count-text').textContent = toBn(items.length) + 'টি পণ্য';
+
+            // ---- EXACT COPY OF HOME PAGE CARD ----
+            container.innerHTML = items.map((p) => {
+                const isWishlisted = true; // সবাই এখানে wishlist-এ আছে
+                return `
+                <div class="cute-card bg-white rounded-cute p-5 shadow-cute-soft border border-pink-100 product-card-fixed relative text-center">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <span class="bg-pink-500 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3"></i><span>${p.badge}</span></span>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="removeFromWishlist(${p.id})" class="w-8 h-8 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-sm transition-colors" title="উইশলিস্ট থেকে সরান"><i data-lucide="heart" class="w-4 h-4 fill-white"></i></button>
+                            <button onclick="openQuickView(${p.id})" class="w-8 h-8 rounded-full bg-white/90 hover:bg-pink-100 text-pink-500 flex items-center justify-center shadow-sm transition-colors" title="দ্রুত দেখুন"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <div class="gradient-border-pink p-1.5 rounded-2xl mb-3 overflow-hidden">
+                        <div class="w-full h-44 rounded-xl overflow-hidden bg-white flex items-center justify-center"><img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover"></div>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="font-bold text-base text-cuteCharcoal truncate-single">${p.name}</h3>
+                        <div class="flex items-center justify-center gap-1 text-amber-400 text-xs">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
+                            <span class="text-gray-400 text-[11px] font-nunito font-semibold ml-0.5">${p.rating}</span>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-pink-50 mt-2">
+                        <div class="flex items-center justify-between mb-3 text-left">
+                            <div>
+                                <span class="text-[10px] text-gray-400 block uppercase font-bold tracking-wider">মূল্য</span>
+                                <div class="flex items-baseline gap-1.5 font-nunito"><span class="text-xs text-gray-400 line-through">৳${toBn(p.origPrice)}</span><span class="text-lg font-extrabold text-pink-600">৳${toBn(p.price)}</span></div>
+                            </div>
+                            <div class="text-right"><span class="text-[10px] font-bold ${p.stockColor} px-2.5 py-1 rounded-full border flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${p.stock}</span></div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="addToCart(${p.id})" class="w-11 h-11 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center transition-all transform active:scale-95 shadow-sm"><i data-lucide="shopping-bag" class="w-5 h-5"></i></button>
+                            <button onclick="orderNow(${p.id})" class="flex-grow py-2.5 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm shadow-md transition-all transform active:scale-95 flex items-center justify-center gap-1.5"><i data-lucide="zap" class="w-4 h-4"></i><span>অর্ডার করুন</span></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            const totalPrice = items.reduce((sum, p) => sum + p.price, 0);
+            document.getElementById('total-wish').textContent = toBn(items.length) + 'টি পণ্য';
+            document.getElementById('total-price').textContent = '৳' + toBn(totalPrice);
+
+            lucide.createIcons();
+        }
+
+        // =====================================================
+        // ACTIONS
+        // =====================================================
+        function removeFromWishlist(id) {
+            const card = document.querySelector(`.cute-card[data-wish-id="${id}"]`) || document.querySelectorAll('.cute-card')[wishlist.indexOf(id)];
+            if (card) {
+                card.style.transition = 'all 0.4s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    wishlist = wishlist.filter(w => w !== id);
+                    saveWishlist();
+                    renderWishlist();
+                    showToast("উইশলিস্ট থেকে সরানো হয়েছে");
+                }, 400);
+            }
+        }
+
+        function addToCart(id) {
+            const product = ALL_PRODUCTS.find(p => p.id === id);
+            if (!product) return;
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty += 1;
+            else cart.push({ ...product, qty: 1 });
+            saveCart();
+            updateCartUI();
+            showToast(`"${product.name}" কার্টে যোগ হয়েছে!`);
+        }
+
+        function orderNow(id) {
+            addToCart(id);
+            openCartDrawer();
+        }
+
+        function addAllToCart() {
+            const items = ALL_PRODUCTS.filter(p => wishlist.includes(p.id));
+            if (items.length === 0) { showToast("যোগ করার মতো কোনো পণ্য নেই"); return; }
+            items.forEach(p => {
+                const existing = cart.find(item => item.id === p.id);
+                if (existing) existing.qty += 1;
+                else cart.push({ ...p, qty: 1 });
+            });
+            saveCart();
+            updateCartUI();
+            showToast(`${toBn(items.length)}টি পণ্য কার্টে যোগ হয়েছে!`);
+        }
+
+        function openQuickView(id) {
+            // সিঙ্গেল প্রোডাক্ট পেজে নিয়ে যাওয়ার জন্য
+            window.location.href = `product.html?id=${id}`;
+        }
+
+        // =====================================================
+        // CART UI
+        // =====================================================
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-count-badge');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const totalEl = document.getElementById('cart-total');
+            const shippingBar = document.getElementById('free-shipping-bar');
+            const shippingText = document.getElementById('free-shipping-text');
+            const deliveryChargeEl = document.getElementById('cart-delivery-charge');
+            let subtotal = 0, qtyTotal = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 space-y-2 text-gray-400"><i data-lucide="shopping-bag" class="w-10 h-10 mx-auto text-pink-200"></i><p class="text-xs font-semibold">আপনার শপিং ব্যাগটি খালি!</p></div>`;
+            } else {
+                container.innerHTML = cart.map((item, idx) => {
+                    subtotal += item.price * item.qty;
+                    qtyTotal += item.qty;
+                    return `
+                        <div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm border border-pink-100">
+                            <img src="${item.image}" class="w-12 h-12 object-cover rounded-xl border border-pink-50">
+                            <div class="flex-grow min-w-0">
+                                <h4 class="text-xs font-bold text-cuteCharcoal truncate-single">${item.name}</h4>
+                                <div class="text-xs text-pink-600 font-nunito font-bold">৳${toBn(item.price)}</div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <button onclick="cartChangeQty(${idx}, -1)" class="w-5 h-5 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center text-xs font-bold">-</button>
+                                    <span class="text-xs font-nunito font-bold">${toBn(item.qty)}</span>
+                                    <button onclick="cartChangeQty(${idx}, 1)" class="w-5 h-5 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center text-xs font-bold">+</button>
+                                </div>
+                            </div>
+                            <button onclick="cartRemoveItem(${idx})" class="text-gray-300 hover:text-red-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>`;
+                }).join('');
+            }
+
+            const freeTarget = 3000;
+            const progress = Math.min((subtotal / freeTarget) * 100, 100);
+            shippingBar.style.width = `${progress}%`;
+            let deliveryCharge = 60;
+            if (subtotal >= freeTarget && subtotal > 0) {
+                deliveryCharge = 0;
+                shippingText.innerText = "অভিনন্দন! আপনি ফ্রি ডেলিভারি পেয়েছেন!";
+                deliveryChargeEl.innerText = "ফ্রি (৳০)";
+            } else {
+                const diff = freeTarget - subtotal;
+                shippingText.innerText = subtotal > 0 ? `আর ৳${toBn(diff)} টাকার কেনাকাটা করলেই ফ্রি ডেলিভারি!` : "৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!";
+                deliveryChargeEl.innerText = "৳৬০";
+            }
+            badge.innerText = toBn(qtyTotal);
+            subtotalEl.innerText = `৳${toBn(subtotal)}`;
+            totalEl.innerText = `৳${toBn(subtotal > 0 ? subtotal + deliveryCharge : 0)}`;
+            lucide.createIcons();
+        }
+
+        function cartChangeQty(i, d) {
+            cart[i].qty += d;
+            if (cart[i].qty <= 0) cart.splice(i, 1);
+            saveCart();
+            updateCartUI();
+        }
+        function cartRemoveItem(i) { cart.splice(i, 1); saveCart(); updateCartUI(); }
+
+        function openCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.remove('opacity-0', 'pointer-events-none');
+        }
+        function closeCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        window.onload = function() {
+            renderWishlist();
+            updateCartUI();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>

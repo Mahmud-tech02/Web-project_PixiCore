@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কার্ট | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        /* Cart item card */
+        .cart-item-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 6px 20px -6px rgba(255, 182, 193, 0.25);
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.85rem;
+        }
+        .cart-item-card:hover {
+            box-shadow: 0 10px 28px -8px rgba(255, 133, 161, 0.35);
+        }
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 14px;
+            object-fit: cover;
+            border: 1px solid #FFF0F5;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .cart-item-img { width: 96px; height: 96px; }
+            .cart-item-card { padding: 1rem; gap: 1rem; }
+        }
+
+        /* Qty stepper */
+        .qty-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: #FFF5F8;
+            border: 1px solid #FFE4E1;
+            border-radius: 10px;
+            padding: 0.2rem;
+        }
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: white;
+            color: #FF85A1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            transition: all 0.2s ease;
+        }
+        .qty-btn:hover { background: #FF85A1; color: white; }
+        .qty-btn:active { transform: scale(0.9); }
+        .qty-val {
+            min-width: 24px;
+            text-align: center;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            color: #2D2D2D;
+        }
+
+        /* Remove btn */
+        .remove-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: #FFF0F5;
+            color: #FF85A1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+        }
+        .remove-btn:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        /* Empty state */
+        @keyframes floatBag {
+            0%, 100% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+        .float-bag { animation: floatBag 3s ease-in-out infinite; }
+
+        /* Summary sticky */
+        @media (min-width: 1024px) {
+            .summary-sticky { position: sticky; top: 1.5rem; }
+        }
+
+        /* Free shipping progress */
+        .shipping-progress {
+            height: 8px;
+            background: white;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .shipping-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF85A1, #9D4EDD);
+            border-radius: 9999px;
+            transition: width 0.5s ease;
+        }
+
+        /* Coupon input */
+        .coupon-input:focus {
+            border-color: #FF85A1;
+            box-shadow: 0 0 0 3px rgba(255, 133, 161, 0.12);
+            outline: none;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- PAGE BANNER -->
+    <section class="pt-10 pb-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="gradient-bg-hero rounded-cute-lg p-8 sm:p-12 relative overflow-hidden shadow-cute-float border border-white text-center">
+            <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-pink-600 mb-4">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>আপনার শপিং ব্যাগ</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-cuteCharcoal leading-tight">
+                আমার <span class="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">কার্ট</span>
+            </h1>
+            <p class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
+                আপনার পছন্দের পণ্যগুলো এক জায়গায়। পরিমাণ পরিবর্তন করুন, সরান অথবা সরাসরি চেকআউটে যান।
+            </p>
+            <div class="flex flex-wrap gap-2.5 justify-center pt-4">
+                <span class="bg-white/80 text-pink-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-pink-100 shadow-sm">
+                    <i data-lucide="package" class="w-3.5 h-3.5"></i> <span id="banner-item-count">০টি পণ্য</span>
+                </span>
+                <span class="bg-white/80 text-purple-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-purple-100 shadow-sm">
+                    <i data-lucide="truck" class="w-3.5 h-3.5"></i> ২-৩ দিনে ডেলিভারি
+                </span>
+                <span class="bg-white/80 text-teal-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-teal-100 shadow-sm">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> নিরাপদ পেমেন্ট
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN CART SECTION -->
+    <section class="py-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- LEFT: Cart Items -->
+            <div class="lg:col-span-8 space-y-4">
+
+                <!-- Free shipping progress bar -->
+                <div class="bg-white rounded-cute-lg p-4 border border-pink-100 shadow-cute-soft">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="truck" class="w-5 h-5"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p id="free-shipping-msg" class="text-xs font-bold text-cuteCharcoal">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+                            <p id="free-shipping-sub" class="text-[10px] text-gray-500">আরও কিনুন এবং ফ্রি ডেলিভারি পান</p>
+                        </div>
+                        <span id="free-shipping-percent" class="text-xs font-nunito font-extrabold text-pink-600">০%</span>
+                    </div>
+                    <div class="shipping-progress">
+                        <div id="free-shipping-bar" class="shipping-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Cart items container -->
+                <div id="cart-items-container" class="space-y-3"></div>
+
+                <!-- Empty state -->
+                <div id="empty-state" class="hidden text-center py-16 bg-white rounded-cute-lg border border-pink-100 shadow-cute-soft">
+                    <div class="w-24 h-24 rounded-full bg-pink-100 text-pink-400 flex items-center justify-center mx-auto mb-4 float-bag">
+                        <i data-lucide="shopping-bag" class="w-12 h-12"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-cuteCharcoal mb-2">আপনার কার্ট খালি</h3>
+                    <p class="text-xs sm:text-sm text-gray-500 max-w-md mx-auto mb-6">আপনি এখনো কোনো পণ্য কার্টে যোগ করেননি। পছন্দের পণ্য বেছে নিন এবং কার্টে যোগ করুন।</p>
+                    <a href="#" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-sm px-7 py-3 rounded-full shadow-cute-glow transition-all transform hover:-translate-y-0.5">
+                        <i data-lucide="grid" class="w-4 h-4"></i>
+                        <span>কালেকশন দেখুন</span>
+                    </a>
+                </div>
+
+                <!-- Continue shopping + clear cart -->
+                <div id="cart-actions" class="flex items-center justify-between gap-3 flex-wrap">
+                    <a href="#" class="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-pink-500 transition-colors bg-white px-4 py-2.5 rounded-full border border-pink-100 shadow-sm hover:shadow-md">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>আরও কিনুন</span>
+                    </a>
+                    <button onclick="clearCart()" class="inline-flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-red-500 transition-colors bg-white px-4 py-2.5 rounded-full border border-pink-100 shadow-sm hover:shadow-md">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>কার্ট খালি করুন</span>
+                    </button>
+                </div>
+
+                <!-- Trust row -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                    <div class="bg-white rounded-xl p-3 text-center border border-pink-50">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-teal-500 mx-auto mb-1"></i>
+                        <p class="text-[10px] font-bold text-cuteCharcoal">নিরাপদ</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 text-center border border-pink-50">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-pink-500 mx-auto mb-1"></i>
+                        <p class="text-[10px] font-bold text-cuteCharcoal">৭ দিনে রিটার্ন</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 text-center border border-pink-50">
+                        <i data-lucide="truck" class="w-4 h-4 text-blue-500 mx-auto mb-1"></i>
+                        <p class="text-[10px] font-bold text-cuteCharcoal">দ্রুত ডেলিভারি</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3 text-center border border-pink-50">
+                        <i data-lucide="headset" class="w-4 h-4 text-purple-500 mx-auto mb-1"></i>
+                        <p class="text-[10px] font-bold text-cuteCharcoal">২৪/৭ সাপোর্ট</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Order Summary -->
+            <div class="lg:col-span-4">
+                <div class="summary-sticky space-y-4">
+
+                    <!-- Summary card -->
+                    <div class="bg-white rounded-cute-lg border border-pink-100 shadow-cute-soft overflow-hidden">
+                        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-500 p-4 text-white">
+                            <h3 class="text-base font-extrabold inline-flex items-center gap-2">
+                                <i data-lucide="receipt" class="w-4 h-4"></i> অর্ডার সারাংশ
+                            </h3>
+                            <p class="text-[10px] text-pink-100 mt-0.5" id="summary-item-count">০টি পণ্য</p>
+                        </div>
+
+                        <div class="p-4 space-y-2 text-xs">
+                            <div class="flex justify-between text-gray-600">
+                                <span>সাবটোটাল</span>
+                                <span id="summary-subtotal" class="font-bold text-cuteCharcoal">৳০</span>
+                            </div>
+                            <div class="flex justify-between text-gray-600">
+                                <span>ডেলিভারি চার্জ</span>
+                                <span id="summary-delivery" class="font-bold text-cuteCharcoal">৳৬০</span>
+                            </div>
+                            <div id="summary-discount-row" class="hidden flex justify-between text-teal-600">
+                                <span><i data-lucide="tag" class="w-3 h-3 inline mr-1"></i> কুপন ছাড়</span>
+                                <span id="summary-discount" class="font-bold">-৳০</span>
+                            </div>
+                            <div class="pt-2 border-t border-pink-100 flex justify-between items-baseline">
+                                <span class="text-sm font-black text-cuteCharcoal">সর্বমোট:</span>
+                                <span id="summary-total" class="text-xl font-black text-pink-600 font-nunito">৳০</span>
+                            </div>
+                            <p id="summary-savings" class="hidden text-[10px] text-rose-500 font-bold text-right">
+                                <i data-lucide="gift" class="w-3 h-3 inline mr-1"></i> সাশ্রয় <span id="savings-amount">৳০</span>
+                            </p>
+                        </div>
+
+                        <!-- Coupon -->
+                        <div class="p-4 border-t border-pink-100 bg-pastelPinkBg">
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1.5 flex items-center gap-1">
+                                <i data-lucide="ticket" class="w-3 h-3 text-pink-500"></i> কুপন কোড
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="text" id="coupon-input" placeholder="কুপন কোড লিখুন" class="coupon-input flex-grow px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none transition">
+                                <button onclick="applyCoupon()" class="bg-cuteCharcoal hover:bg-black text-white text-xs font-bold px-4 py-2 rounded-xl transition-all whitespace-nowrap">প্রয়োগ</button>
+                            </div>
+                            <p id="coupon-msg" class="text-[10px] mt-1.5 hidden"></p>
+                            <p class="text-[10px] text-gray-500 mt-1.5">
+                                <i data-lucide="lightbulb" class="w-3 h-3 inline text-amber-500"></i>
+                                ট্রাই করুন: <strong class="text-pink-600 font-nunito">PIXI50</strong> (৳৫০ ছাড়)
+                            </p>
+                        </div>
+
+                        <!-- Checkout button -->
+                        <div class="p-4 pt-0">
+                            <a href="checkout.html" id="checkout-btn" class="block w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3.5 rounded-xl shadow-cute-glow transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 text-sm">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>চেকআউটে যান</span>
+                            </a>
+                            <p class="text-[10px] text-center text-gray-500 mt-2">
+                                <i data-lucide="lock" class="w-3 h-3 inline"></i> নিরাপদ ও এনক্রিপ্টেড চেকআউট
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Payment methods -->
+                    <div class="bg-white rounded-cute-lg p-4 border border-pink-100 shadow-sm">
+                        <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider text-center mb-2">গৃহীত পেমেন্ট</p>
+                        <div class="flex items-center justify-center gap-2 flex-wrap">
+                            <span class="bg-pink-100 text-pink-700 text-[10px] font-bold px-3 py-1.5 rounded-lg">bKash</span>
+                            <span class="bg-orange-100 text-orange-700 text-[10px] font-bold px-3 py-1.5 rounded-lg">Nagad</span>
+                            <span class="bg-purple-100 text-purple-700 text-[10px] font-bold px-3 py-1.5 rounded-lg">Rocket</span>
+                            <span class="bg-cyan-100 text-cyan-700 text-[10px] font-bold px-3 py-1.5 rounded-lg">Upay</span>
+                            <span class="bg-teal-100 text-teal-700 text-[10px] font-bold px-3 py-1.5 rounded-lg">COD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-cute-lg p-8 sm:p-12 text-center shadow-cute-float">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">আরও পণ্য দেখতে চান?</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-xl mx-auto">আমাদের সম্পূর্ণ কালেকশন ঘুরে দেখুন এবং আরও পছন্দের পণ্য খুঁজে নিন।</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 bg-white text-pink-600 font-bold text-sm px-7 py-3 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="grid" class="w-4 h-4"></i>
+                <span>সব কালেকশন দেখুন</span>
+            </a>
+        </div>
+    </section>
+
+    <script>
+        // =====================================================
+        // PRODUCT DATA — same as home page
+        // =====================================================
+        const ALL_PRODUCTS = [
+            { id: 0, name: "গোলাপী প্যাস্টেল সিরামিক মগ", price: 580, origPrice: 750, badge: "সুপার কিউট", rating: "(4.9)", stock: "ইন স্টক", image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" },
+            { id: 1, name: "কাওয়াই মেকানিক্যাল কীবোর্ড", price: 3450, origPrice: 4200, badge: "হট সেল", rating: "(5.0)", stock: "৫টি অবশিষ্ট", image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80" },
+            { id: 2, name: "টুলিপ ফ্লাওয়ার নাইট ল্যাম্প", price: 1250, origPrice: 1500, badge: "স্টক সীমিত", rating: "(4.8)", stock: "ইন স্টক", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, name: "সফট বিয়ার মিনি ব্যাকপ্যাক", price: 1950, origPrice: 2400, badge: "জনপ্রিয়", rating: "(4.9)", stock: "ইন স্টক", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80" },
+            { id: 4, name: "প্যাস্টেল ডেস্ক অর্গানাইজার", price: 890, origPrice: 1200, badge: "নিউ অ্যারাইভাল", rating: "(5.0)", stock: "ইন স্টক", image: "https://images.unsplash.com/photo-1584679109597-c656b19974c9?auto=format&fit=crop&w=600&q=80" },
+            { id: 5, name: "ভিন্টেজ প্যাস্টেল হেডফোন", price: 2800, origPrice: 3500, badge: "প্রিমিয়াম", rating: "(4.9)", stock: "ইন স্টক", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        // Available coupons
+        const COUPONS = {
+            'PIXI50': { type: 'fixed', value: 50, minSpend: 500, label: '৳৫০ ছাড়' },
+            'PIXI10': { type: 'percent', value: 10, minSpend: 2000, label: '১০% ছাড়' },
+            'WELCOME': { type: 'percent', value: 15, minSpend: 3000, label: '১৫% ছাড়' }
+        };
+
+        const CART_KEY = 'pixicore_cart';
+        const WISHLIST_KEY = 'pixicore_wishlist';
+        const COUPON_KEY = 'pixicore_coupon';
+
+        let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+        let appliedCoupon = JSON.parse(localStorage.getItem(COUPON_KEY) || 'null');
+
+        // Demo cart on first visit
+        if (cart.length === 0 && !localStorage.getItem(CART_KEY + '_seeded')) {
+            cart = [
+                { ...ALL_PRODUCTS[0], qty: 1 },
+                { ...ALL_PRODUCTS[1], qty: 1 }
+            ];
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            localStorage.setItem(CART_KEY + '_seeded', '1');
+        }
+
+        // =====================================================
+        // UTILITIES
+        // =====================================================
+        function toBn(num) {
+            return num.toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(100%)'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+        function saveCoupon() {
+            if (appliedCoupon) localStorage.setItem(COUPON_KEY, JSON.stringify(appliedCoupon));
+            else localStorage.removeItem(COUPON_KEY);
+        }
+
+        // =====================================================
+        // RENDER CART
+        // =====================================================
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const emptyState = document.getElementById('empty-state');
+            const cartActions = document.getElementById('cart-actions');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            if (cart.length === 0) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                cartActions.classList.add('hidden');
+                checkoutBtn.classList.add('pointer-events-none', 'opacity-50');
+                document.getElementById('banner-item-count').textContent = '০টি পণ্য';
+                document.getElementById('summary-item-count').textContent = '০টি পণ্য';
+                updateSummary();
+                lucide.createIcons();
+                return;
+            }
+
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            cartActions.classList.remove('hidden');
+            checkoutBtn.classList.remove('pointer-events-none', 'opacity-50');
+
+            let totalQty = 0;
+
+            // Render cart items
+            container.innerHTML = cart.map((item, idx) => {
+                totalQty += item.qty;
+                return `
+                    <div class="cart-item-card">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-img">
+                        <div class="flex-grow min-w-0 flex flex-col">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-grow">
+                                    <h3 class="text-xs sm:text-sm font-bold text-cuteCharcoal truncate-single">${item.name}</h3>
+                                    <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                        <span class="bg-pink-100 text-pink-600 text-[9px] font-bold px-2 py-0.5 rounded-full">${item.badge}</span>
+                                        <span class="text-[10px] text-gray-400 flex items-center gap-0.5">
+                                            <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i>
+                                            ${item.rating}
+                                        </span>
+                                    </div>
+                                </div>
+                                <button onclick="removeItem(${idx})" class="remove-btn" title="সরান">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex items-end justify-between mt-auto pt-2 gap-2 flex-wrap">
+                                <div class="flex items-baseline gap-1.5 font-nunito">
+                                    <span class="text-base sm:text-lg font-extrabold text-pink-600">৳${toBn(item.price)}</span>
+                                    <span class="text-[10px] sm:text-xs text-gray-400 line-through">৳${toBn(item.origPrice)}</span>
+                                </div>
+
+                                <div class="qty-step">
+                                    <button onclick="changeQty(${idx}, -1)" class="qty-btn">
+                                        <i data-lucide="minus" class="w-3 h-3"></i>
+                                    </button>
+                                    <span class="qty-val">${toBn(item.qty)}</span>
+                                    <button onclick="changeQty(${idx}, 1)" class="qty-btn">
+                                        <i data-lucide="plus" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between mt-2 pt-2 border-t border-dashed border-pink-100">
+                                <span class="text-[10px] text-gray-500">সাবটোটাল</span>
+                                <span class="text-xs sm:text-sm font-nunito font-extrabold text-cuteCharcoal">৳${toBn(item.price * item.qty)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('banner-item-count').textContent = toBn(totalQty) + 'টি পণ্য';
+            document.getElementById('summary-item-count').textContent = toBn(totalQty) + 'টি পণ্য';
+
+            updateSummary();
+            lucide.createIcons();
+        }
+
+        // =====================================================
+        // UPDATE SUMMARY
+        // =====================================================
+        function updateSummary() {
+            let subtotal = 0;
+            cart.forEach(item => subtotal += item.price * item.qty);
+
+            // Shipping
+            const freeTarget = 3000;
+            const progress = Math.min((subtotal / freeTarget) * 100, 100);
+            document.getElementById('free-shipping-bar').style.width = `${progress}%`;
+            document.getElementById('free-shipping-percent').textContent = toBn(Math.round(progress)) + '%';
+
+            let deliveryCharge = 60;
+            if (subtotal >= freeTarget && subtotal > 0) {
+                deliveryCharge = 0;
+                document.getElementById('free-shipping-msg').textContent = "অভিনন্দন! আপনি ফ্রি ডেলিভারি পেয়েছেন!";
+                document.getElementById('free-shipping-sub').textContent = "আপনার অর্ডারে কোনো ডেলিভারি চার্জ নেই";
+            } else if (subtotal > 0) {
+                const diff = freeTarget - subtotal;
+                document.getElementById('free-shipping-msg').textContent = `আর ৳${toBn(diff)} টাকার কেনাকাটা করলেই ফ্রি ডেলিভারি!`;
+                document.getElementById('free-shipping-sub').textContent = "আরও কিনুন এবং ফ্রি ডেলিভারি পান";
+            } else {
+                document.getElementById('free-shipping-msg').textContent = "৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!";
+                document.getElementById('free-shipping-sub').textContent = "আরও কিনুন এবং ফ্রি ডেলিভারি পান";
+            }
+
+            // Discount
+            let discount = 0;
+            if (appliedCoupon) {
+                const coupon = COUPONS[appliedCoupon.code];
+                if (coupon && subtotal >= coupon.minSpend) {
+                    if (coupon.type === 'fixed') discount = coupon.value;
+                    else if (coupon.type === 'percent') discount = Math.round(subtotal * coupon.value / 100);
+                }
+            }
+
+            const total = Math.max(0, subtotal + deliveryCharge - discount);
+
+            // Display
+            document.getElementById('summary-subtotal').textContent = '৳' + toBn(subtotal);
+            document.getElementById('summary-delivery').textContent = deliveryCharge === 0 ? 'ফ্রি' : '৳' + toBn(deliveryCharge);
+            document.getElementById('summary-total').textContent = '৳' + toBn(total);
+
+            if (discount > 0) {
+                document.getElementById('summary-discount-row').classList.remove('hidden');
+                document.getElementById('summary-discount').textContent = '-৳' + toBn(discount);
+                document.getElementById('summary-savings').classList.remove('hidden');
+                document.getElementById('savings-amount').textContent = '৳' + toBn(discount);
+            } else {
+                document.getElementById('summary-discount-row').classList.add('hidden');
+                document.getElementById('summary-savings').classList.add('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        // =====================================================
+        // CART ACTIONS
+        // =====================================================
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            saveCart();
+            renderCart();
+        }
+
+        function removeItem(index) {
+            const name = cart[index].name;
+            cart.splice(index, 1);
+            saveCart();
+            renderCart();
+            showToast(`"${name}" কার্ট থেকে সরানো হয়েছে`);
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (!confirm('আপনি কি সত্যিই কার্ট খালি করতে চান?')) return;
+            cart = [];
+            appliedCoupon = null;
+            saveCart();
+            saveCoupon();
+            renderCart();
+            showToast("কার্ট খালি করা হয়েছে");
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+            const msgEl = document.getElementById('coupon-msg');
+
+            if (!code) {
+                msgEl.className = 'text-[10px] mt-1.5 text-rose-500 font-bold';
+                msgEl.textContent = 'অনুগ্রহ করে কুপন কোড লিখুন';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            const coupon = COUPONS[code];
+            let subtotal = 0;
+            cart.forEach(item => subtotal += item.price * item.qty);
+
+            if (!coupon) {
+                msgEl.className = 'text-[10px] mt-1.5 text-rose-500 font-bold';
+                msgEl.textContent = '❌ অবৈধ কুপন কোড';
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            if (subtotal < coupon.minSpend) {
+                msgEl.className = 'text-[10px] mt-1.5 text-rose-500 font-bold';
+                msgEl.textContent = `⚠️ সর্বনিম্ন ৳${toBn(coupon.minSpend)} কেনাকাটায় ব্যবহারযোগ্য`;
+                msgEl.classList.remove('hidden');
+                return;
+            }
+
+            appliedCoupon = { code: code };
+            saveCoupon();
+            msgEl.className = 'text-[10px] mt-1.5 text-teal-600 font-bold';
+            msgEl.textContent = `✓ "${code}" প্রয়োগ হয়েছে — ${coupon.label}`;
+            msgEl.classList.remove('hidden');
+
+            updateSummary();
+            showToast(`কুপন প্রয়োগ সফল — ${coupon.label}`);
+            document.getElementById('coupon-input').value = '';
+        }
+
+        // =====================================================
+        // INIT
+        // =====================================================
+        window.onload = function() {
+            renderCart();
+            lucide.createIcons();
+
+            // Show existing coupon if any
+            if (appliedCoupon) {
+                document.getElementById('coupon-input').value = appliedCoupon.code;
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সাধারণ জিজ্ঞাসা | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        .footer-link { position: relative; transition: all 0.25s ease; }
+        .footer-link:hover { color: #FF85A1; transform: translateX(4px); }
+        .social-btn { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .social-btn:hover { transform: translateY(-3px) scale(1.08); }
+
+        /* FAQ Accordion */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s ease;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 400px;
+            padding-top: 0.75rem;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+        .faq-icon {
+            transition: transform 0.3s ease;
+        }
+        .faq-item.active {
+            border-color: #FFB6C1;
+            box-shadow: 0 12px 32px -8px rgba(255, 182, 193, 0.35);
+        }
+
+        /* Category pill active */
+        .cat-pill.active {
+            background: linear-gradient(135deg, #FF85A1, #9D4EDD);
+            color: white;
+            box-shadow: 0 6px 18px rgba(255, 133, 161, 0.35);
+        }
+
+        /* Search input */
+        .search-input:focus {
+            box-shadow: 0 0 0 4px rgba(255, 133, 161, 0.15);
+        }
+
+        /* Fade in */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.35s ease forwards; }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots (No Animation) -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- PAGE BANNER -->
+    <section class="pt-10 pb-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="gradient-bg-hero rounded-cute-lg p-8 sm:p-12 relative overflow-hidden shadow-cute-float border border-white text-center">
+            <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-pink-600 mb-4">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                <span>আপনার প্রশ্নের উত্তর</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-cuteCharcoal leading-tight">
+                সাধারণ <span class="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">জিজ্ঞাসা</span>
+            </h1>
+            <p class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
+                PixiCore সম্পর্কে আপনার মনের সব প্রশ্নের উত্তর এখানে। অর্ডার, ডেলিভারি, পেমেন্ট, রিটার্ন ও রিফান্ড সংক্রান্ত সব তথ্য এক জায়গায়।
+            </p>
+            <div class="flex flex-wrap gap-2.5 justify-center pt-4">
+                <span class="bg-white/80 text-pink-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-pink-100 shadow-sm">
+                    <i data-lucide="package" class="w-3.5 h-3.5"></i> অর্ডার সংক্রান্ত
+                </span>
+                <span class="bg-white/80 text-purple-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-purple-100 shadow-sm">
+                    <i data-lucide="truck" class="w-3.5 h-3.5"></i> ডেলিভারি সংক্রান্ত
+                </span>
+                <span class="bg-white/80 text-teal-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-teal-100 shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> রিটার্ন ও রিফান্ড
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH & CATEGORY FILTER -->
+    <section class="py-6 px-4 sm:px-8 max-w-4xl mx-auto">
+        <!-- Search -->
+        <div class="bg-white rounded-cute-lg p-4 shadow-cute-soft border border-pink-100 mb-5">
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-400"></i>
+                <input type="text" id="faq-search" oninput="filterFaqs()" placeholder="আপনার প্রশ্ন লিখুন বা খুঁজুন..." class="search-input w-full pl-11 pr-4 py-3 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+            </div>
+        </div>
+
+        <!-- Category pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="filterCategory('all')" class="cat-pill active bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="all">
+                <i data-lucide="grid" class="w-3.5 h-3.5"></i> সব প্রশ্ন
+            </button>
+            <button onclick="filterCategory('order')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="order">
+                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> অর্ডার
+            </button>
+            <button onclick="filterCategory('delivery')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="delivery">
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i> ডেলিভারি
+            </button>
+            <button onclick="filterCategory('payment')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="payment">
+                <i data-lucide="credit-card" class="w-3.5 h-3.5"></i> পেমেন্ট
+            </button>
+            <button onclick="filterCategory('return')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="return">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> রিটার্ন
+            </button>
+            <button onclick="filterCategory('product')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="product">
+                <i data-lucide="package" class="w-3.5 h-3.5"></i> পণ্য
+            </button>
+        </div>
+    </section>
+
+    <!-- FAQ LIST -->
+    <section class="py-4 px-4 sm:px-8 max-w-4xl mx-auto">
+        <div id="faq-container" class="space-y-3"></div>
+
+        <!-- No results -->
+        <div id="no-results" class="hidden text-center py-10">
+            <div class="w-16 h-16 rounded-full bg-pink-100 text-pink-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="search-x" class="w-8 h-8"></i></div>
+            <p class="text-sm font-bold text-cuteCharcoal">কোনো প্রশ্ন পাওয়া যায়নি</p>
+            <p class="text-xs text-gray-400 mt-1">অন্য কিছু লিখে খুঁজে দেখুন বা ক্যাটাগরি পরিবর্তন করুন</p>
+        </div>
+    </section>
+
+    <!-- QUICK HELP CARDS -->
+    <section class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <span class="bg-pink-100 text-pink-600 text-[11px] font-bold px-3.5 py-1 rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> দ্রুত সহায়তা
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-cuteCharcoal">এখনও উত্তর পাননি?</h2>
+            <p class="text-gray-500 text-xs sm:text-sm">আমাদের সাপোর্ট টিম ২৪/৭ আপনার সহায়তায় প্রস্তুত</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <a href="tel:+8801700000000" class="cute-card bg-white rounded-cute-lg p-6 shadow-cute-soft border border-pink-100 text-center block">
+                <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center mx-auto mb-3"><i data-lucide="phone" class="w-7 h-7"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">ফোনে যোগাযোগ</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">+৮৮০ ১৭০০-০০০০০০</p>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-pink-500 mt-2">কল করুন <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+            </a>
+            <a href="mailto:hello@pixicore.com" class="cute-card bg-white rounded-cute-lg p-6 shadow-cute-soft border border-purple-100 text-center block">
+                <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-500 flex items-center justify-center mx-auto mb-3"><i data-lucide="mail" class="w-7 h-7"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">ইমেইল করুন</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">hello@pixicore.com</p>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-500 mt-2">ইমেইল করুন <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+            </a>
+            <a href="#" class="cute-card bg-white rounded-cute-lg p-6 shadow-cute-soft border border-teal-100 text-center block">
+                <div class="w-14 h-14 rounded-2xl bg-teal-100 text-teal-500 flex items-center justify-center mx-auto mb-3"><i data-lucide="message-circle" class="w-7 h-7"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">মেসেজ করুন</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">ফেসবুক / হোয়াটসঅ্যাপ</p>
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-teal-500 mt-2">মেসেজ করুন <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
+            </a>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-cute-lg p-8 sm:p-12 text-center shadow-cute-float">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">আরও জানতে চান?</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-xl mx-auto">আমাদের পলিসি পেজগুলোতে বিস্তারিত তথ্য পাবেন। যেকোনো সময় দেখে নিন।</p>
+            <div class="flex flex-wrap gap-3 justify-center pt-5">
+                <a href="#" class="bg-white text-pink-600 font-bold text-sm px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>রিটার্ন পলিসি</span>
+                </a>
+                <a href="#" class="bg-white/20 backdrop-blur-sm border border-white/50 text-white font-bold text-sm px-6 py-3 rounded-full hover:bg-white/30 transition-all flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>রিফান্ড পলিসি</span>
+                </a>
+                <a href="#" class="bg-white/20 backdrop-blur-sm border border-white/50 text-white font-bold text-sm px-6 py-3 rounded-full hover:bg-white/30 transition-all flex items-center gap-2">
+                    <i data-lucide="truck" class="w-4 h-4"></i>
+                    <span>শিপিং ইনফো</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CART & CHECKOUT DRAWER (Universal) -->
+    <div id="cart-drawer-overlay" onclick="closeCartDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-pastelBg z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-pink-500"></i><h3 class="font-bold text-base text-cuteCharcoal">আপনার শপিং ব্যাগ</h3></div>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-200 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-gradient-to-r from-pink-100 via-purple-100 to-teal-100 px-4 py-2.5 border-b border-pink-100 text-center">
+            <p id="free-shipping-text" class="text-[11px] font-bold text-cuteCharcoal mb-1">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+            <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden"><div id="free-shipping-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-300 w-0"></div></div>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-4 overflow-y-auto space-y-3"></div>
+        <div class="p-5 bg-white border-t border-pink-100 space-y-3.5 shadow-lg rounded-t-cute">
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-gray-500"><span>পণ্য মূল্য:</span><span id="cart-subtotal" class="font-nunito font-semibold">৳০</span></div>
+                <div class="flex justify-between text-gray-500"><span>ডেলিভারি চার্জ:</span><span id="cart-delivery-charge" class="font-nunito text-teal-600 font-semibold">৳৬০</span></div>
+                <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-2 border-t border-dashed"><span>সর্বমোট মূল্য:</span><span id="cart-total" class="font-nunito text-pink-600 text-base">৳০</span></div>
+            </div>
+            <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-3 pt-1">
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">আপনার নাম *</label><input type="text" id="cust-name" required placeholder="যেমন: সামিরা রহমান" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ফোন নম্বর *</label><input type="tel" id="cust-phone" required placeholder="০১৭XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ডেলিভারি ঠিকানা *</label><textarea id="cust-address" required rows="2" placeholder="আপনার পুরো ঠিকানা লিখুন..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ORDER SUCCESS MODAL -->
+    <div id="success-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+        <div class="bg-white rounded-cute-lg max-w-sm w-full p-7 text-center relative shadow-2xl border border-pink-100 space-y-3.5">
+            <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto shadow-sm"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div>
+            <h3 class="text-xl font-extrabold text-cuteCharcoal">অর্ডার সফল হয়েছে!</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">ধন্যবাদ, <span id="success-cust-name" class="font-bold text-pink-600"></span>! আপনার অর্ডারটি গ্রহণ করা হয়েছে। আমাদের প্রতিনিধি দ্রুত কল করবেন।</p>
+            <div class="bg-pastelPinkBg p-3.5 rounded-2xl text-[11px] text-gray-500 space-y-1">
+                <p>অর্ডার নম্বর: <span class="font-nunito font-bold text-cuteCharcoal">#PX-2026-99</span></p>
+                <p>পেমেন্ট মোড: ক্যাশ অন ডেলিভারি (COD)</p>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold py-2.5 rounded-xl shadow-md hover:from-pink-500 hover:to-purple-500 transition-all text-xs">আরও কেনাকাটা করুন</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let cart = [];
+        let wishlist = [];
+        let currentCategory = 'all';
+
+        // FAQ Data
+        const faqs = [
+            {
+                q: "কীভাবে অর্ডার করব?",
+                a: "আমাদের ওয়েবসাইটে পছন্দের পণ্য বেছে নিন, 'অর্ডার করুন' বাটনে ক্লিক করুন, তারপর আপনার নাম, ফোন নম্বর ও ডেলিভারি ঠিকানা দিয়ে অর্ডার কনফার্ম করুন। আমাদের প্রতিনিধি আপনাকে কল দিয়ে অর্ডারটি নিশ্চিত করবেন।",
+                cat: "order"
+            },
+            {
+                q: "অর্ডার কনফার্মের পর কী হবে?",
+                a: "অর্ডার কনফার্ম করার পর আমাদের প্রতিনিধি ২৪ ঘণ্টার মধ্যে আপনাকে কল দিয়ে অর্ডারটি যাচাই করবেন। এরপর পণ্য প্যাক করে কুরিয়ারে পাঠানো হবে এবং আপনি SMS-এ ট্র্যাকিং নম্বর পাবেন।",
+                cat: "order"
+            },
+            {
+                q: "কীভাবে অর্ডার ট্র্যাক করব?",
+                a: "আমাদের 'অর্ডার ট্র্যাকিং' পেজে গিয়ে অর্ডার নম্বর অথবা ফোন নম্বর দিয়ে আপনার অর্ডারের সর্বশেষ অবস্থা জানতে পারবেন। শিপমেন্টের পর SMS-এ ট্র্যাকিং নম্বরও পাঠানো হয়।",
+                cat: "order"
+            },
+            {
+                q: "অর্ডার বাতিল করা যাবে কি?",
+                a: "পণ্য শিপমেন্টের জন্য হস্তান্তরের আগে পর্যন্ত অর্ডার বাতিল করা যাবে। বাতিল করতে আমাদের হটলাইনে কল করুন। শিপমেন্টের পর অর্ডার বাতিল করা সম্ভব নয়, তবে রিটার্ন পলিসি প্রযোজ্য হবে।",
+                cat: "order"
+            },
+            {
+                q: "ডেলিভারি পেতে কত দিন সময় লাগে?",
+                a: "ঢাকা সিটির ভেতরে ১-২ দিন, ঢাকা সাবার্বে (সাভার, গাজীপুর, নারায়ণগঞ্জ) ২-৩ দিন এবং ঢাকার বাইরে ৩-৫ দিনের মধ্যে ডেলিভারি সম্পন্ন হয়। ছুটির দিন বা বিশেষ পরিস্থিতিতে সময় কিছুটা বাড়তে পারে।",
+                cat: "delivery"
+            },
+            {
+                q: "ডেলিভারি চার্জ কত?",
+                a: "ঢাকা সিটিতে ৳৬০, ঢাকা সাবার্বে ৳৮০ এবং ঢাকার বাইরে ৳১২০। তবে ৳৩,০০০ বা তার বেশি মূল্যের অর্ডারে সারা দেশে ডেলিভারি সম্পূর্ণ ফ্রি।",
+                cat: "delivery"
+            },
+            {
+                q: "ফ্রি ডেলিভারি কীভাবে পাব?",
+                a: "৳৩,০০০ বা তার বেশি মূল্যের পণ্য অর্ডার করলে সারা দেশে সম্পূর্ণ ফ্রি ডেলিভারি সুবিধা পাবেন। কার্টে প্রগ্রেস বার দেখে বুঝতে পারবেন কত টাকার পণ্য যোগ করলে ফ্রি শিপিং পাবেন।",
+                cat: "delivery"
+            },
+            {
+                q: "ডেলিভারি ম্যান পণ্য না দিয়ে চলে গেলে কী করব?",
+                a: "ডেলিভারির সময় অনুপস্থিত থাকলে কুরিয়ার পার্টনার আপনাকে ফোন করে পরবর্তী সময় নির্ধারণ করবে। তারপরও সমস্যা হলে আমাদের হটলাইনে (২৪/৭) যোগাযোগ করুন — আমরা দ্রুত ব্যবস্থা নেব।",
+                cat: "delivery"
+            },
+            {
+                q: "কী কী পেমেন্ট অপশন আছে?",
+                a: "আমরা ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, রকেট এবং ব্যাংক ট্রান্সফার সুবিধা দিই। ক্যাশ অন ডেলিভারিতে পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন — সম্পূর্ণ ঝুঁকিমুক্ত।",
+                cat: "payment"
+            },
+            {
+                q: "অগ্রিম পেমেন্ট করতে হবে কি?",
+                a: "না, ক্যাশ অন ডেলিভারি নির্বাচন করলে কোনো অগ্রিম পেমেন্ট করতে হবে না। তবে বিকাশ/নগদ/রকেট বা ব্যাংক ট্রান্সফার নির্বাচন করলে অগ্রিম পেমেন্ট করতে হবে।",
+                cat: "payment"
+            },
+            {
+                q: "আমার পেমেন্ট তথ্য কি নিরাপদ?",
+                a: "হ্যাঁ, সম্পূর্ণ নিরাপদ। আমরা কোনো কার্ড নম্বর বা পিন সংরক্ষণ করি না। সব পেমেন্ট এনক্রিপ্টেড ও নির্ভরযোগ্য পেমেন্ট গেটওয়ের মাধ্যমে সম্পন্ন হয়।",
+                cat: "payment"
+            },
+            {
+                q: "রিটার্ন করতে কত দিন সময় লাগে?",
+                a: "পণ্য হাতে পাওয়ার পর থেকে ৭ দিনের মধ্যে রিটার্নের আবেদন করতে পারবেন। আবেদন অনুমোদিত হলে পণ্য আমাদের কাছে পৌঁছানোর পর ৩-৫ কার্যদিবসের মধ্যে রিফান্ড বা এক্সচেঞ্জ সম্পন্ন হবে।",
+                cat: "return"
+            },
+            {
+                q: "রিফান্ড পেতে কত দিন সময় লাগে?",
+                a: "পণ্য আমাদের কাছে পৌঁছানোর পর ৩-৫ কার্যদিবসের মধ্যে রিফান্ড প্রসেস সম্পন্ন হয়। আপনার পেমেন্ট মাধ্যমের ওপর নির্ভর করে টাকা আপনার অ্যাকাউন্টে পৌঁছাতে আরও ১-২ দিন লাগতে পারে।",
+                cat: "return"
+            },
+            {
+                q: "পণ্য ব্যবহার করে ফেললে কি রিটার্ন করা যাবে?",
+                a: "না, ব্যবহার করা বা ক্ষতিগ্রস্ত পণ্য রিটার্ন করা যাবে না। পণ্যটি অবশ্যই অব্যবহৃত এবং আসল প্যাকেজিং ও ট্যাগসহ থাকতে হবে।",
+                cat: "return"
+            },
+            {
+                q: "রিটার্ন ডেলিভারি চার্জ কে বহন করবে?",
+                a: "আমাদের ত্রুটি বা ভুল পণ্যের কারণে রিটার্ন হলে ডেলিভারি চার্জ আমরা বহন করব। তবে ব্যক্তিগত কারণে রিটার্ন বা এক্সচেঞ্জের ক্ষেত্রে গ্রাহককে ডেলিভারি চার্জ দিতে হবে।",
+                cat: "return"
+            },
+            {
+                q: "পণ্যের মান কেমন?",
+                a: "আমরা ১০০% অরিজিনাল ও প্রিমিয়াম কোয়ালিটির পণ্য সরবরাহ করি। প্রতিটি পণ্য পাঠানোর আগে যাচাই করা হয়, কোনো কপি বা নিম্নমানের পণ্য নয়।",
+                cat: "product"
+            },
+            {
+                q: "নতুন কালেকশন কখন আসে?",
+                a: "আমরা প্রতি মাসে নতুন কালেকশন নিয়ে আসি। নতুন পণ্য ও স্পেশাল অফারের খবর সবার আগে পেতে আমাদের নিউজলেটারে সাবস্ক্রাইব করুন অথবা সোশ্যাল মিডিয়ায় ফলো করুন।",
+                cat: "product"
+            },
+            {
+                q: "পণ্য কি ফ্রি গিফট র‍্যাপিং করা যায়?",
+                a: "হ্যাঁ, উপহার দেওয়ার জন্য প্রতিটি অর্ডারে আকর্ষণীয় গিফট র‍্যাপিং সুবিধা পাবেন। অর্ডারের সময় 'গিফট র‍্যাপিং' অপশনটি নির্বাচন করুন।",
+                cat: "product"
+            }
+        ];
+
+        window.onload = function() {
+            renderFaqs();
+            lucide.createIcons();
+        };
+
+        // Render FAQs
+        function renderFaqs() {
+            const container = document.getElementById('faq-container');
+            const query = document.getElementById('faq-search').value.toLowerCase().trim();
+
+            const filtered = faqs.filter(f => {
+                const catMatch = currentCategory === 'all' || f.cat === currentCategory;
+                const searchMatch = !query || f.q.toLowerCase().includes(query) || f.a.toLowerCase().includes(query);
+                return catMatch && searchMatch;
+            });
+
+            const noResults = document.getElementById('no-results');
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            container.innerHTML = filtered.map((f, i) => `
+                <div class="faq-item bg-white rounded-cute border border-pink-100 shadow-sm overflow-hidden transition-all fade-in">
+                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between p-4 text-left gap-3">
+                        <span class="font-bold text-sm text-cuteCharcoal">${f.q}</span>
+                        <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-pink-500 flex-shrink-0"></i>
+                    </button>
+                    <div class="faq-answer px-4 text-xs text-gray-600 leading-relaxed">${f.a}</div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Toggle FAQ
+        function toggleFaq(btn) {
+            const item = btn.closest('.faq-item');
+            const wasActive = item.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+            if (!wasActive) item.classList.add('active');
+            lucide.createIcons();
+        }
+
+        // Filter by category
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.remove('active', 'bg-white', 'text-gray-600');
+                if (btn.dataset.cat === cat) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.add('bg-white', 'text-gray-600');
+                }
+            });
+            renderFaqs();
+        }
+
+        // Search filter
+        function filterFaqs() {
+            renderFaqs();
+        }
+
+        // Cart drawer
+        function openCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.remove('opacity-0', 'pointer-events-none');
+        }
+        function closeCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // Toast
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(100%)'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        // Checkout
+        function handleCheckout(event) {
+            event.preventDefault();
+            if (cart.length === 0) { showToast("আপনার শপিং ব্যাগটি খালি!"); return; }
+            const name = document.getElementById('cust-name').value;
+            document.getElementById('success-cust-name').innerText = name;
+            cart = [];
+            document.getElementById('checkout-form').reset();
+            closeCartDrawer();
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            lucide.createIcons();
+        }
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>

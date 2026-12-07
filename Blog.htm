@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্লগ | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        .footer-link { position: relative; transition: all 0.25s ease; }
+        .footer-link:hover { color: #FF85A1; transform: translateX(4px); }
+        .social-btn { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .social-btn:hover { transform: translateY(-3px) scale(1.08); }
+
+        /* === BLOG CARD === */
+        .blog-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(255, 182, 193, 0.3);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 48px -16px rgba(255, 133, 161, 0.4);
+        }
+        .blog-card:hover .blog-img img {
+            transform: scale(1.08);
+        }
+        .blog-img {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            background: #FFF8FB;
+        }
+        .blog-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .blog-category-badge {
+            position: absolute;
+            top: 0.85rem;
+            left: 0.85rem;
+            background: linear-gradient(135deg, #FF85A1, #9D4EDD);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 0.35rem 0.75rem;
+            border-radius: 9999px;
+            box-shadow: 0 6px 16px rgba(255, 133, 161, 0.4);
+            z-index: 2;
+            letter-spacing: 0.02em;
+        }
+        .blog-body {
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+        .blog-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 10px;
+            color: #9CA3AF;
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+        .blog-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .blog-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #2D2D2D;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 40px;
+        }
+        .blog-excerpt {
+            font-size: 11px;
+            color: #6B7280;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .blog-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 0.6rem;
+            border-top: 1px dashed #FFE4E1;
+        }
+        .blog-author {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .blog-author-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #FF85A1, #9D4EDD);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .blog-author-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: #2D2D2D;
+        }
+        .blog-read-more {
+            font-size: 10px;
+            font-weight: 800;
+            color: #FF85A1;
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            transition: all 0.25s ease;
+        }
+        .blog-read-more:hover {
+            gap: 0.4rem;
+            color: #9D4EDD;
+        }
+
+        /* Featured card */
+        .featured-blog-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 16px 40px -12px rgba(255, 182, 193, 0.4);
+            transition: all 0.4s ease;
+        }
+        .featured-blog-card:hover {
+            box-shadow: 0 24px 56px -16px rgba(255, 133, 161, 0.5);
+        }
+        .featured-img {
+            overflow: hidden;
+            position: relative;
+        }
+        .featured-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+        .featured-blog-card:hover .featured-img img {
+            transform: scale(1.05);
+        }
+
+        /* Category pills */
+        .cat-pill { transition: all 0.25s ease; }
+        .cat-pill.active {
+            background: linear-gradient(135deg, #FF85A1, #9D4EDD);
+            color: white;
+            box-shadow: 0 6px 18px rgba(255, 133, 161, 0.35);
+            border-color: transparent;
+        }
+
+        /* Fade in */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+        /* Load more spinner */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- PAGE BANNER -->
+    <section class="pt-10 pb-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="gradient-bg-hero rounded-cute-lg p-8 sm:p-12 relative overflow-hidden shadow-cute-float border border-white text-center">
+            <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-pink-600 mb-4">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>PixiCore ব্লগ</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-cuteCharcoal leading-tight">
+                আমাদের <span class="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">ব্লগ</span>
+            </h1>
+            <p class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
+                বুটিক, লাইফস্টাইল, ডেকোর ও প্রিমিয়াম পণ্য নিয়ে আমাদের সর্বশেষ লেখা, টিপস এবং গাইডগুলো এক জায়গায়। প্রতিদিন নতুন কিছু জানুন।
+            </p>
+            <div class="flex flex-wrap gap-2.5 justify-center pt-4">
+                <span class="bg-white/80 text-pink-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-pink-100 shadow-sm">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> লাইফস্টাইল টিপস
+                </span>
+                <span class="bg-white/80 text-purple-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-purple-100 shadow-sm">
+                    <i data-lucide="heart" class="w-3.5 h-3.5"></i> প্রোডাক্ট গাইড
+                </span>
+                <span class="bg-white/80 text-teal-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-teal-100 shadow-sm">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> ডেকোর আইডিয়া
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED POST -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="featured-blog-card grid grid-cols-1 lg:grid-cols-2 gap-0">
+            <!-- Image -->
+            <div class="featured-img relative min-h-[260px] lg:min-h-[400px]">
+                <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=1000&q=80" alt="Featured blog">
+                <span class="absolute top-4 left-4 bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 z-10">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-white"></i> ফিচার্ড পোস্ট
+                </span>
+            </div>
+            <!-- Content -->
+            <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="bg-pink-100 text-pink-600 text-[10px] font-bold px-2.5 py-1 rounded-full">লাইফস্টাইল</span>
+                    <span class="bg-teal-100 text-teal-600 text-[10px] font-bold px-2.5 py-1 rounded-full">ট্রেন্ডিং</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-cuteCharcoal leading-tight mb-3">
+                    প্রিমিয়াম কিউট ডেকোর দিয়ে ঘর সাজানোর ৭টি সহজ টিপস
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-600 leading-relaxed mb-4">
+                    আপনার ঘরকে আরও আরামদায়ক, নান্দনিক ও প্রাণবন্ত করতে ছোট ছোট পরিবর্তনই যথেষ্ট। প্যাস্টেল রঙ, সফট লাইট আর মিনিমাল ডেকোরের মাধ্যমে ঘরের আমেজ সম্পূর্ণ বদলে ফেলুন। এই পোস্টে জানুন কীভাবে সহজে ঘর সাজাবেন।
+                </p>
+                <div class="flex items-center justify-between flex-wrap gap-3 pt-4 border-t border-dashed border-pink-200">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center font-bold text-xs">সা</div>
+                        <div>
+                            <p class="text-xs font-bold text-cuteCharcoal">সামিরা রহমান</p>
+                            <p class="text-[10px] text-gray-400 font-nunito">২০ জানুয়ারি, ২০২৬ · ৫ মিনিট পড়া</p>
+                        </div>
+                    </div>
+                    <a href="#" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-pink-400 to-purple-400 text-white text-xs font-bold px-4 py-2 rounded-full shadow-md hover:shadow-lg transition-all">
+                        <span>পড়ুন</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CATEGORY FILTER -->
+    <section class="py-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="filterBlog('all')" class="cat-pill active bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="all">
+                <i data-lucide="grid" class="w-3.5 h-3.5"></i> সব পোস্ট
+            </button>
+            <button onclick="filterBlog('lifestyle')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="lifestyle">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> লাইফস্টাইল
+            </button>
+            <button onclick="filterBlog('decor')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="decor">
+                <i data-lucide="home" class="w-3.5 h-3.5"></i> ডেকোর
+            </button>
+            <button onclick="filterBlog('guide')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="guide">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> প্রোডাক্ট গাইড
+            </button>
+            <button onclick="filterBlog('tips')" class="cat-pill bg-white text-gray-600 text-xs font-bold px-4 py-2 rounded-full transition-all shadow-sm flex items-center gap-1.5 border border-pink-100" data-cat="tips">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> টিপস
+            </button>
+        </div>
+    </section>
+
+    <!-- BLOG GRID -->
+    <section class="py-4 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div id="blog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- No results -->
+        <div id="no-results" class="hidden text-center py-16">
+            <div class="w-16 h-16 rounded-full bg-pink-100 text-pink-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="search-x" class="w-8 h-8"></i></div>
+            <p class="text-sm font-bold text-cuteCharcoal">কোনো পোস্ট পাওয়া যায়নি</p>
+            <p class="text-xs text-gray-400 mt-1">অন্য ক্যাটাগরি বেছে নিন</p>
+        </div>
+
+        <!-- Load more -->
+        <div class="text-center pt-8" id="load-more-wrap">
+            <button onclick="loadMore()" id="load-more-btn" class="inline-flex items-center gap-2 bg-white hover:bg-pink-50 text-pink-600 border-2 border-pink-300 font-bold text-sm px-7 py-3 rounded-full shadow-sm hover:shadow-md transition-all">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>আরও পোস্ট দেখুন</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- NEWSLETTER SECTION -->
+    <section class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-teal-50 rounded-cute-lg p-6 sm:p-10 border border-white shadow-cute-soft text-center relative overflow-hidden">
+            <div class="absolute w-40 h-40 bg-pink-200/40 rounded-full blur-3xl -top-10 -left-10"></div>
+            <div class="absolute w-40 h-40 bg-purple-200/40 rounded-full blur-3xl -bottom-10 -right-10"></div>
+            <div class="relative">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center mx-auto mb-4 shadow-md"><i data-lucide="mail" class="w-8 h-8"></i></div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-cuteCharcoal">নতুন পোস্ট সবার আগে পান</h2>
+                <p class="text-gray-500 text-xs sm:text-sm mt-2 max-w-xl mx-auto">আমাদের ব্লগের নতুন লেখা, লাইফস্টাইল টিপস ও এক্সক্লুসিভ অফার সরাসরি আপনার ইমেইলে পেতে সাবস্ক্রাইব করুন।</p>
+                <form onsubmit="subscribeNewsletter(event)" class="mt-5 flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+                    <input type="email" id="newsletter-email" required placeholder="আপনার ইমেইল দিন" class="flex-grow px-4 py-3 rounded-full text-xs border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white">
+                    <button type="submit" class="bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold text-xs px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        <span>সাবস্ক্রাইব</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-cute-lg p-8 sm:p-12 text-center shadow-cute-float">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">আমাদের কালেকশন ঘুরে দেখুন</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-xl mx-auto">ব্লগে পড়া টিপসগুলো বাস্তবে প্রয়োগ করতে চান? আমাদের প্রিমিয়াম কালেকশন থেকে পছন্দের পণ্য বেছে নিন।</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 bg-white text-pink-600 font-bold text-sm px-7 py-3 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>শপিং শুরু করুন</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- CART & CHECKOUT DRAWER (Universal) -->
+    <div id="cart-drawer-overlay" onclick="closeCartDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-pastelBg z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-pink-500"></i><h3 class="font-bold text-base text-cuteCharcoal">আপনার শপিং ব্যাগ</h3></div>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-200 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-gradient-to-r from-pink-100 via-purple-100 to-teal-100 px-4 py-2.5 border-b border-pink-100 text-center">
+            <p id="free-shipping-text" class="text-[11px] font-bold text-cuteCharcoal mb-1">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+            <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden"><div id="free-shipping-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-300 w-0"></div></div>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-4 overflow-y-auto space-y-3"></div>
+        <div class="p-5 bg-white border-t border-pink-100 space-y-3.5 shadow-lg rounded-t-cute">
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-gray-500"><span>পণ্য মূল্য:</span><span id="cart-subtotal" class="font-nunito font-semibold">৳০</span></div>
+                <div class="flex justify-between text-gray-500"><span>ডেলিভারি চার্জ:</span><span id="cart-delivery-charge" class="font-nunito text-teal-600 font-semibold">৳৬০</span></div>
+                <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-2 border-t border-dashed"><span>সর্বমোট মূল্য:</span><span id="cart-total" class="font-nunito text-pink-600 text-base">৳০</span></div>
+            </div>
+            <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-3 pt-1">
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">আপনার নাম *</label><input type="text" id="cust-name" required placeholder="যেমন: সামিরা রহমান" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ফোন নম্বর *</label><input type="tel" id="cust-phone" required placeholder="০১৭XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ডেলিভারি ঠিকানা *</label><textarea id="cust-address" required rows="2" placeholder="আপনার পুরো ঠিকানা লিখুন..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ORDER SUCCESS MODAL -->
+    <div id="success-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+        <div class="bg-white rounded-cute-lg max-w-sm w-full p-7 text-center relative shadow-2xl border border-pink-100 space-y-3.5">
+            <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto shadow-sm"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div>
+            <h3 class="text-xl font-extrabold text-cuteCharcoal">অর্ডার সফল হয়েছে!</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">ধন্যবাদ, <span id="success-cust-name" class="font-bold text-pink-600"></span>! আপনার অর্ডারটি গ্রহণ করা হয়েছে। আমাদের প্রতিনিধি দ্রুত কল করবেন।</p>
+            <div class="bg-pastelPinkBg p-3.5 rounded-2xl text-[11px] text-gray-500 space-y-1">
+                <p>অর্ডার নম্বর: <span class="font-nunito font-bold text-cuteCharcoal">#PX-2026-99</span></p>
+                <p>পেমেন্ট মোড: ক্যাশ অন ডেলিভারি (COD)</p>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold py-2.5 rounded-xl shadow-md hover:from-pink-500 hover:to-purple-500 transition-all text-xs">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let cart = [];
+        let currentCategory = 'all';
+        let visibleCount = 6;
+
+        // Blog posts data
+        const blogPosts = [
+            {
+                id: 1, title: "প্রিমিয়াম কিউট ডেকোর দিয়ে ঘর সাজানোর ৭টি সহজ টিপস",
+                excerpt: "ছোট ছোট পরিবর্তনেই ঘরের আমেজ সম্পূর্ণ বদলে ফেলুন। প্যাস্টেল রঙ, সফট লাইট আর মিনিমাল ডেকোরের মাধ্যমে ঘর সাজান।",
+                category: "decor", categoryLabel: "ডেকোর", date: "২০ জানুয়ারি, ২০২৬", readTime: "৫ মিনিট", author: "সামিরা রহমান", authorInitial: "সা",
+                image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2, title: "প্যাস্টেল রঙের সিরামিক মগ: কেন আপনার সংগ্রহে থাকা উচিত",
+                excerpt: "সকালের কফি বা চায়ের স্বাদ বাড়িয়ে দিতে একটি সুন্দর মগের জুড়ি নেই। জানুন প্যাস্টেল সিরামিক মগের বিশেষত্ব।",
+                category: "guide", categoryLabel: "প্রোডাক্ট গাইড", date: "১৮ জানুয়ারি, ২০২৬", readTime: "৪ মিনিট", author: "তানভীর আহমেদ", authorInitial: "তা",
+                image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3, title: "কাওয়াই মেকানিক্যাল কীবোর্ড: গেমার ও প্রফেশনালদের পছন্দ",
+                excerpt: "ক্যান্ডি কি-ক্যাপস, ক্রিস্পি টাইপিং সাউন্ড আর আরজিবি লাইটিং — সব মিলিয়ে কেন এটি এখন সবচেয়ে জনপ্রিয়।",
+                category: "guide", categoryLabel: "প্রোডাক্ট গাইড", date: "১৫ জানুয়ারি, ২০২৬", readTime: "৬ মিনিট", author: "নিশাত তাসনিম", authorInitial: "নি",
+                image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4, title: "ঘরে টুলিপ ফ্লাওয়ার নাইট ল্যাম্প ব্যবহারের ৫টি উপকারিতা",
+                excerpt: "সফট ওয়ার্ম লাইট আপনার ঘরে এনে দেবে প্রশান্তি ও আরাম। জানুন কেন এই ল্যাম্প এখন সব ঘরে জনপ্রিয়।",
+                category: "decor", categoryLabel: "ডেকোর", date: "১২ জানুয়ারি, ২০২৬", readTime: "৩ মিনিট", author: "সামিরা রহমান", authorInitial: "সা",
+                image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5, title: "কিউট ব্যাকপ্যাক দিয়ে স্টাইলিশ থাকার সহজ উপায়",
+                excerpt: "প্রতিদিনের প্রয়োজনে হালকা, ওয়াটারপ্রুফ ও কিউট ডিজাইনের ব্যাকপ্যাক — কীভাবে বেছে নেবেন জানুন।",
+                category: "lifestyle", categoryLabel: "লাইফস্টাইল", date: "১০ জানুয়ারি, ২০২৬", readTime: "৪ মিনিট", author: "তানভীর আহমেদ", authorInitial: "তা",
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6, title: "ডেস্ক অর্গানাইজার: কাজের পরিবেশ উন্নত করার গোপন অস্ত্র",
+                excerpt: "পরিপাটি ডেস্ক মানে বেশি প্রোডাক্টিভিটি। জানুন কীভাবে সঠিক অর্গানাইজার আপনার কাজের গতি বাড়াবে।",
+                category: "tips", categoryLabel: "টিপস", date: "৮ জানুয়ারি, ২০২৬", readTime: "৫ মিনিট", author: "নিশাত তাসনিম", authorInitial: "নি",
+                image: "https://images.unsplash.com/photo-1584679109597-c656b19974c9?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7, title: "হেডফোন কেনার আগে যে ৫টি বিষয় অবশ্যই জেনে নেবেন",
+                excerpt: "সাউন্ড কোয়ালিটি, নয়েজ ক্যানসেলেশন, ব্যাটারি লাইফ — সঠিক হেডফোন বেছে নিতে যা যা দেখা উচিত।",
+                category: "guide", categoryLabel: "প্রোডাক্ট গাইড", date: "৫ জানুয়ারি, ২০২৬", readTime: "৭ মিনিট", author: "সামিরা রহমান", authorInitial: "সা",
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 8, title: "সকালের রুটিনে ছোট পরিবর্তন, বড় পরিবর্তন",
+                excerpt: "সকালের প্রথম ৩০ মিনিট আপনার পুরো দিনের আমেজ ঠিক করে দিতে পারে। জানুন কীভাবে এটি আরও কার্যকর করবেন।",
+                category: "lifestyle", categoryLabel: "লাইফস্টাইল", date: "২ জানুয়ারি, ২০২৬", readTime: "৪ মিনিট", author: "তানভীর আহমেদ", authorInitial: "তা",
+                image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 9, title: "প্যাস্টেল রঙ দিয়ে ঘরের পরিবেশ বদলানোর টিপস",
+                excerpt: "প্যাস্টেল রঙ শুধু চোখে আরামদায়ক নয়, মনকেও শান্ত রাখে। জানুন কোন রঙ কোথায় ব্যবহার করবেন।",
+                category: "decor", categoryLabel: "ডেকোর", date: "৩০ ডিসেম্বর, ২০২৫", readTime: "৫ মিনিট", author: "নিশাত তাসনিম", authorInitial: "নি",
+                image: "https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        window.onload = function() {
+            renderBlogs();
+            lucide.createIcons();
+        };
+
+        function renderBlogs() {
+            const grid = document.getElementById('blog-grid');
+            const noResults = document.getElementById('no-results');
+            const loadMoreWrap = document.getElementById('load-more-wrap');
+
+            const filtered = currentCategory === 'all'
+                ? blogPosts
+                : blogPosts.filter(b => b.category === currentCategory);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                loadMoreWrap.classList.add('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+
+            const visible = filtered.slice(0, visibleCount);
+
+            grid.innerHTML = visible.map((b, i) => `
+                <article class="blog-card fade-in">
+                    <div class="blog-img">
+                        <img src="${b.image}" alt="${b.title}">
+                        <span class="blog-category-badge">${b.categoryLabel}</span>
+                    </div>
+                    <div class="blog-body">
+                        <div class="blog-meta">
+                            <span><i data-lucide="calendar" style="width:11px;height:11px;"></i>${b.date}</span>
+                            <span><i data-lucide="clock" style="width:11px;height:11px;"></i>${b.readTime}</span>
+                        </div>
+                        <h3 class="blog-title">${b.title}</h3>
+                        <p class="blog-excerpt">${b.excerpt}</p>
+                        <div class="blog-footer">
+                            <div class="blog-author">
+                                <div class="blog-author-avatar">${b.authorInitial}</div>
+                                <span class="blog-author-name">${b.author}</span>
+                            </div>
+                            <a href="#" class="blog-read-more">পড়ুন <i data-lucide="arrow-right" style="width:11px;height:11px;"></i></a>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            // Show/hide load more
+            if (visible.length >= filtered.length) {
+                loadMoreWrap.classList.add('hidden');
+            } else {
+                loadMoreWrap.classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function filterBlog(cat) {
+            currentCategory = cat;
+            visibleCount = 6;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.cat === cat) btn.classList.add('active');
+            });
+            renderBlogs();
+        }
+
+        function loadMore() {
+            visibleCount += 3;
+            renderBlogs();
+            showToast("আরও পোস্ট লোড হয়েছে!");
+        }
+
+        function subscribeNewsletter(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            showToast("সাবস্ক্রাইব সফল হয়েছে! ধন্যবাদ।");
+            e.target.reset();
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 } });
+        }
+
+        // Cart drawer
+        function openCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.remove('opacity-0', 'pointer-events-none');
+        }
+        function closeCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // Toast
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(100%)'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        // Checkout
+        function handleCheckout(event) {
+            event.preventDefault();
+            if (cart.length === 0) { showToast("আপনার শপিং ব্যাগটি খালি!"); return; }
+            const name = document.getElementById('cust-name').value;
+            document.getElementById('success-cust-name').innerText = name;
+            cart = [];
+            document.getElementById('checkout-form').reset();
+            closeCartDrawer();
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            document.getElementById('success-modal').classList.remove('opacity-0', 'pointer-events-none');
+            lucide.createIcons();
+        }
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>

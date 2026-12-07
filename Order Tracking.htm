@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>অর্ডার ট্র্যাকিং | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255, 133, 161, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 133, 161, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 133, 161, 0); }
+        }
+        .pulse-ring { animation: pulse-ring 2s infinite; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-up { animation: slideUp 0.5s ease forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        /* Timeline */
+        .timeline-line {
+            position: absolute;
+            left: 1.25rem;
+            top: 2rem;
+            bottom: 2rem;
+            width: 2px;
+            background: #FFE4E1;
+            z-index: 0;
+        }
+        .timeline-progress {
+            position: absolute;
+            left: 1.25rem;
+            top: 2rem;
+            width: 2px;
+            background: linear-gradient(180deg, #FF85A1, #9D4EDD);
+            z-index: 1;
+            transition: height 0.8s ease;
+        }
+        .timeline-dot {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 2;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .timeline-dot.completed {
+            background: linear-gradient(135deg, #FF85A1, #9D4EDD);
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 133, 161, 0.4);
+        }
+        .timeline-dot.active {
+            background: white;
+            border: 2px solid #FF85A1;
+            color: #FF85A1;
+            animation: pulse-ring 2s infinite;
+        }
+        .timeline-dot.pending {
+            background: #FFF0F5;
+            border: 2px solid #FFE4E1;
+            color: #D1C4C4;
+        }
+
+        /* Step bar */
+        .step-bar-fill {
+            transition: width 0.8s ease;
+        }
+
+        /* Input focus glow */
+        .track-input:focus {
+            box-shadow: 0 0 0 4px rgba(255, 133, 161, 0.15);
+        }
+
+        /* Order info card hover */
+        .info-item { transition: all 0.25s ease; }
+        .info-item:hover { transform: translateX(4px); }
+
+        /* Loading spinner */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; }
+
+        /* Fade in result */
+        #tracking-result { display: none; }
+        #tracking-result.show { display: block; animation: slideUp 0.5s ease forwards; }
+
+        /* Copy button feedback */
+        .copied { background-color: #14B8A6 !important; color: white !important; }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- PAGE BANNER -->
+    <section class="pt-10 pb-6 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="gradient-bg-hero rounded-cute-lg p-8 sm:p-12 relative overflow-hidden shadow-cute-float border border-white text-center">
+            <div class="inline-flex items-center gap-2 bg-white/90 px-4 py-1.5 rounded-full shadow-sm text-xs font-bold text-pink-600 mb-4">
+                <i data-lucide="package-search" class="w-4 h-4"></i>
+                <span>লাইভ অর্ডার ট্র্যাকিং</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-cuteCharcoal leading-tight">
+                আপনার অর্ডার <span class="bg-gradient-to-r from-pink-500 to-purple-600 bg-clip-text text-transparent">ট্র্যাক করুন</span>
+            </h1>
+            <p class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto mt-3">
+                অর্ডার নম্বর বা ফোন নম্বর দিয়ে আপনার অর্ডারের সর্বশেষ অবস্থা জানুন। রিয়েল-টাইম আপডেটে জানুন আপনার পণ্য এখন কোথায়।
+            </p>
+            <div class="flex flex-wrap gap-2.5 justify-center pt-4">
+                <span class="bg-white/80 text-pink-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-pink-100 shadow-sm">
+                    <i data-lucide="radio" class="w-3.5 h-3.5"></i> রিয়েল-টাইম আপডেট
+                </span>
+                <span class="bg-white/80 text-purple-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-purple-100 shadow-sm">
+                    <i data-lucide="route" class="w-3.5 h-3.5"></i> সম্পূর্ণ ট্র্যাকিং
+                </span>
+                <span class="bg-white/80 text-teal-600 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border border-teal-100 shadow-sm">
+                    <i data-lucide="bell" class="w-3.5 h-3.5"></i> তাৎক্ষণিক নোটিফিকেশন
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRACKING FORM -->
+    <section class="py-6 px-4 sm:px-8 max-w-3xl mx-auto">
+        <div class="bg-white rounded-cute-lg p-6 sm:p-8 shadow-cute-soft border border-pink-100">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center shadow-sm"><i data-lucide="search" class="w-5 h-5"></i></div>
+                <div>
+                    <h2 class="text-lg font-extrabold text-cuteCharcoal">অর্ডার তথ্য দিন</h2>
+                    <p class="text-[11px] text-gray-500">অর্ডার নম্বর অথবা ফোন নম্বর দিয়ে ট্র্যাক করুন</p>
+                </div>
+            </div>
+
+            <!-- Tab switcher -->
+            <div class="flex gap-2 mb-4 bg-pastelPinkBg p-1 rounded-full w-fit">
+                <button onclick="switchTrackMode('order')" id="tab-order" class="track-tab bg-pink-500 text-white text-xs font-bold px-4 py-1.5 rounded-full transition-all">অর্ডার নম্বর</button>
+                <button onclick="switchTrackMode('phone')" id="tab-phone" class="track-tab bg-transparent text-gray-500 text-xs font-bold px-4 py-1.5 rounded-full transition-all">ফোন নম্বর</button>
+            </div>
+
+            <form onsubmit="trackOrder(event)" class="space-y-3">
+                <div id="field-order">
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1.5">অর্ডার নম্বর</label>
+                    <div class="relative">
+                        <i data-lucide="hash" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-400"></i>
+                        <input type="text" id="track-order-input" placeholder="যেমন: PX-2026-1024" class="track-input w-full pl-10 pr-3 py-3 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito">
+                    </div>
+                </div>
+                <div id="field-phone" class="hidden">
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1.5">ফোন নম্বর</label>
+                    <div class="relative">
+                        <i data-lucide="phone" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-400"></i>
+                        <input type="tel" id="track-phone-input" placeholder="০১৭XXXXXXXX" class="track-input w-full pl-10 pr-3 py-3 rounded-xl border border-pink-200 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span>ট্র্যাক করুন</span>
+                </button>
+                <p class="text-[10px] text-gray-400 text-center">ডেমো: <span class="font-nunito font-bold text-pink-500">PX-2026-1024</span> অথবা <span class="font-nunito font-bold text-pink-500">01700000000</span> দিয়ে চেষ্টা করুন</p>
+            </form>
+        </div>
+    </section>
+
+    <!-- LOADING STATE -->
+    <section id="tracking-loading" class="hidden py-10 px-4 sm:px-8 max-w-3xl mx-auto text-center">
+        <div class="inline-flex flex-col items-center gap-3 bg-white rounded-cute-lg p-8 shadow-cute-soft border border-pink-100">
+            <div class="w-12 h-12 rounded-full border-4 border-pink-200 border-t-pink-500 spin"></div>
+            <p class="text-sm font-bold text-cuteCharcoal">অর্ডার খোঁজা হচ্ছে...</p>
+            <p class="text-[11px] text-gray-400">একটু অপেক্ষা করুন</p>
+        </div>
+    </section>
+
+    <!-- TRACKING RESULT -->
+    <section id="tracking-result" class="py-6 px-4 sm:px-8 max-w-5xl mx-auto space-y-5">
+
+        <!-- Order Header Card -->
+        <div class="bg-gradient-to-br from-pink-50 via-purple-50 to-teal-50 rounded-cute-lg p-6 border border-white shadow-cute-soft">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl bg-white text-pink-500 flex items-center justify-center shadow-sm border border-pink-100"><i data-lucide="package" class="w-7 h-7"></i></div>
+                    <div>
+                        <p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider">অর্ডার নম্বর</p>
+                        <div class="flex items-center gap-2">
+                            <h2 id="result-order-id" class="font-nunito text-xl font-extrabold text-cuteCharcoal">#PX-2026-1024</h2>
+                            <button onclick="copyOrderId()" id="copy-btn" class="w-7 h-7 rounded-lg bg-white/80 hover:bg-pink-100 text-pink-500 flex items-center justify-center transition-all shadow-sm" title="কপি করুন"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                        <p id="result-order-date" class="text-[11px] text-gray-500 mt-0.5">অর্ডার তারিখ: ২০ জানুয়ারি, ২০২৬</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="result-status-badge" class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-700 text-xs font-bold px-3.5 py-1.5 rounded-full border border-amber-200"><i data-lucide="truck" class="w-3.5 h-3.5"></i> ডেলিভারির পথে</span>
+                    <p class="text-[10px] text-gray-400 mt-1.5 font-nunito">আনুমানিক ডেলিভারি: ২৩ জানুয়ারি</p>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="mt-5">
+                <div class="flex justify-between text-[10px] font-bold text-gray-500 mb-1.5">
+                    <span>অর্ডার কনফার্ম</span>
+                    <span>প্রসেসিং</span>
+                    <span>শিপড</span>
+                    <span>ডেলিভারি</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden">
+                    <div id="step-bar" class="step-bar-fill h-full bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-full" style="width: 75%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <!-- Timeline -->
+            <div class="lg:col-span-2 bg-white rounded-cute-lg p-6 shadow-cute-soft border border-pink-100">
+                <div class="flex items-center gap-2 mb-5">
+                    <i data-lucide="route" class="w-5 h-5 text-pink-500"></i>
+                    <h3 class="text-base font-extrabold text-cuteCharcoal">অর্ডার ট্র্যাকিং ইতিহাস</h3>
+                </div>
+
+                <div class="relative">
+                    <div class="timeline-line"></div>
+                    <div id="timeline-progress" class="timeline-progress" style="height: 55%"></div>
+
+                    <div class="space-y-6">
+                        <!-- Step 1: Confirmed -->
+                        <div class="flex items-start gap-4 relative">
+                            <div class="timeline-dot completed"><i data-lucide="check" class="w-4 h-4"></i></div>
+                            <div class="flex-grow pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                    <h4 class="font-bold text-sm text-cuteCharcoal">অর্ডার কনফার্ম হয়েছে</h4>
+                                    <span class="text-[10px] text-gray-400 font-nunito">২০ জানুয়ারি, সকাল ১০:৩০</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে এবং পেমেন্ট নিশ্চিত হয়েছে।</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Processing -->
+                        <div class="flex items-start gap-4 relative">
+                            <div class="timeline-dot completed"><i data-lucide="check" class="w-4 h-4"></i></div>
+                            <div class="flex-grow pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                    <h4 class="font-bold text-sm text-cuteCharcoal">প্রসেসিং সম্পন্ন</h4>
+                                    <span class="text-[10px] text-gray-400 font-nunito">২০ জানুয়ারি, বিকাল ৩:১৫</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">আপনার পণ্য যত্নসহকারে প্যাক করা হয়েছে এবং শিপমেন্টের জন্য প্রস্তুত।</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Shipped -->
+                        <div class="flex items-start gap-4 relative">
+                            <div class="timeline-dot completed"><i data-lucide="check" class="w-4 h-4"></i></div>
+                            <div class="flex-grow pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                    <h4 class="font-bold text-sm text-cuteCharcoal">কুরিয়ারে পাঠানো হয়েছে</h4>
+                                    <span class="text-[10px] text-gray-400 font-nunito">২১ জানুয়ারি, সকাল ৯:০০</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">আপনার পণ্য আমাদের ডেলিভারি পার্টনারের কাছে হস্তান্তর করা হয়েছে।</p>
+                                <div class="mt-2 flex flex-wrap items-center gap-2">
+                                    <span class="bg-pastelPurple text-purple-600 text-[10px] font-bold px-2.5 py-1 rounded-full">সুন্দর কুরিয়ার</span>
+                                    <span class="bg-pastelPinkBg text-pink-600 text-[10px] font-nunito font-bold px-2.5 py-1 rounded-full">ট্র্যাকিং: SK12345678</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Out for Delivery (active) -->
+                        <div class="flex items-start gap-4 relative">
+                            <div class="timeline-dot active"><i data-lucide="truck" class="w-4 h-4"></i></div>
+                            <div class="flex-grow pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                    <h4 class="font-bold text-sm text-pink-600">ডেলিভারির পথে</h4>
+                                    <span class="text-[10px] text-pink-500 font-bold font-nunito">২২ জানুয়ারি, সকাল ৮:৪৫</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">আপনার পণ্য এখন ডেলিভারি ম্যানের কাছে আছে এবং আজই পৌঁছে যাবে।</p>
+                                <div class="mt-2 bg-pastelPinkBg rounded-xl p-2.5 border border-pink-100">
+                                    <p class="text-[10px] text-gray-600 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3 h-3 text-pink-500"></i> বর্তমান অবস্থান: <span class="font-bold">ধানমন্ডি হাব, ঢাকা</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 5: Delivered (pending) -->
+                        <div class="flex items-start gap-4 relative">
+                            <div class="timeline-dot pending"><i data-lucide="home" class="w-4 h-4"></i></div>
+                            <div class="flex-grow pt-1">
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                    <h4 class="font-bold text-sm text-gray-400">ডেলিভারি সম্পন্ন</h4>
+                                    <span class="text-[10px] text-gray-300 font-nunito">প্রত্যাশিত: ২৩ জানুয়ারি</span>
+                                </div>
+                                <p class="text-[11px] text-gray-400 mt-1 leading-relaxed">পণ্য আপনার ঠিকানায় পৌঁছানোর পর এই ধাপটি সম্পন্ন হবে।</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-5">
+
+                <!-- Delivery info -->
+                <div class="bg-white rounded-cute-lg p-5 shadow-cute-soft border border-pink-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-teal-500"></i>
+                        <h3 class="text-sm font-extrabold text-cuteCharcoal">ডেলিভারি তথ্য</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="info-item flex items-start gap-2.5">
+                            <i data-lucide="user" class="w-3.5 h-3.5 text-pink-400 mt-0.5"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">গ্রাহকের নাম</p>
+                                <p class="text-xs font-bold text-cuteCharcoal">সামিরা রহমান</p>
+                            </div>
+                        </div>
+                        <div class="info-item flex items-start gap-2.5">
+                            <i data-lucide="phone" class="w-3.5 h-3.5 text-pink-400 mt-0.5"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">ফোন</p>
+                                <p class="text-xs font-bold text-cuteCharcoal font-nunito">০১৭০০-০০০০০০</p>
+                            </div>
+                        </div>
+                        <div class="info-item flex items-start gap-2.5">
+                            <i data-lucide="home" class="w-3.5 h-3.5 text-pink-400 mt-0.5"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">ঠিকানা</p>
+                                <p class="text-xs text-gray-600 leading-relaxed">১২৩, বুটিক লেন, ধানমন্ডি, ঢাকা-১২০৯</p>
+                            </div>
+                        </div>
+                        <div class="info-item flex items-start gap-2.5">
+                            <i data-lucide="banknote" class="w-3.5 h-3.5 text-pink-400 mt-0.5"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase">পেমেন্ট</p>
+                                <p class="text-xs font-bold text-cuteCharcoal">ক্যাশ অন ডেলিভারি</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order summary -->
+                <div class="bg-white rounded-cute-lg p-5 shadow-cute-soft border border-pink-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-purple-500"></i>
+                        <h3 class="text-sm font-extrabold text-cuteCharcoal">অর্ডার সারসংক্ষেপ</h3>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=80&q=80" class="w-11 h-11 rounded-lg object-cover border border-pink-50">
+                            <div class="flex-grow">
+                                <p class="text-[11px] font-bold text-cuteCharcoal truncate-single">গোলাপী প্যাস্টেল সিরামিক মগ</p>
+                                <p class="text-[10px] text-gray-400">পরিমাণ: ১ × ৳৫৮০</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=80&q=80" class="w-11 h-11 rounded-lg object-cover border border-pink-50">
+                            <div class="flex-grow">
+                                <p class="text-[11px] font-bold text-cuteCharcoal truncate-single">কাওয়াই মেকানিক্যাল কীবোর্ড</p>
+                                <p class="text-[10px] text-gray-400">পরিমাণ: ১ × ৳৩৪৫০</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-dashed border-pink-100 space-y-1.5 text-xs">
+                        <div class="flex justify-between text-gray-500"><span>সাবটোটাল:</span><span class="font-nunito font-semibold">৳৪,০৩০</span></div>
+                        <div class="flex justify-between text-gray-500"><span>ডেলিভারি:</span><span class="font-nunito text-teal-600 font-semibold">ফ্রি</span></div>
+                        <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-1.5 border-t border-pink-50"><span>সর্বমোট:</span><span class="font-nunito text-pink-600">৳৪,০৩০</span></div>
+                    </div>
+                </div>
+
+                <!-- Need help -->
+                <div class="bg-gradient-to-br from-pink-100 via-purple-100 to-teal-100 rounded-cute-lg p-5 border border-white shadow-sm">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="headset" class="w-5 h-5 text-pink-600"></i>
+                        <h3 class="text-sm font-extrabold text-cuteCharcoal">সাহায্য দরকার?</h3>
+                    </div>
+                    <p class="text-[11px] text-gray-600 leading-relaxed mb-3">অর্ডার সংক্রান্ত যেকোনো প্রশ্নে আমাদের সাপোর্ট টিম ২৪/৭ প্রস্তুত।</p>
+                    <div class="flex flex-col gap-2">
+                        <a href="tel:+8801700000000" class="bg-white text-pink-600 font-bold text-xs px-4 py-2.5 rounded-full shadow-sm hover:shadow transition-all flex items-center justify-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i> কল করুন</a>
+                        <a href="#" class="bg-white/70 text-cuteCharcoal font-bold text-xs px-4 py-2.5 rounded-full hover:bg-white transition-all flex items-center justify-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500"></i> মেসেজ করুন</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Track another order -->
+        <div class="text-center pt-2">
+            <button onclick="resetTracking()" class="inline-flex items-center gap-2 text-xs font-bold text-pink-500 hover:text-pink-600 transition-colors">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>অন্য অর্ডার ট্র্যাক করুন</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- HELP / INFO SECTION -->
+    <section class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <span class="bg-pink-100 text-pink-600 text-[11px] font-bold px-3.5 py-1 rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> ট্র্যাকিং সহায়তা
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-cuteCharcoal">কীভাবে ট্র্যাক করবেন</h2>
+            <p class="text-gray-500 text-xs sm:text-sm">সহজ ৩টি ধাপে আপনার অর্ডার ট্র্যাক করুন</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div class="cute-card bg-white rounded-cute p-5 shadow-cute-soft border border-pink-100 text-center">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center mx-auto mb-3 shadow-md"><i data-lucide="hash" class="w-6 h-6"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">অর্ডার নম্বর দিন</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">আপনার অর্ডার কনফার্মেশন মেসেজে পাওয়া অর্ডার নম্বরটি লিখুন।</p>
+            </div>
+            <div class="cute-card bg-white rounded-cute p-5 shadow-cute-soft border border-pink-100 text-center">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-400 to-blue-400 text-white flex items-center justify-center mx-auto mb-3 shadow-md"><i data-lucide="search" class="w-6 h-6"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">ট্র্যাক করুন</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">ট্র্যাক বাটনে ক্লিক করুন এবং অর্ডারের সর্বশেষ অবস্থা জানুন।</p>
+            </div>
+            <div class="cute-card bg-white rounded-cute p-5 shadow-cute-soft border border-pink-100 text-center">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-blue-400 to-teal-400 text-white flex items-center justify-center mx-auto mb-3 shadow-md"><i data-lucide="bell" class="w-6 h-6"></i></div>
+                <h4 class="font-bold text-cuteCharcoal text-sm">আপডেট পান</h4>
+                <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">প্রতিটি ধাপে SMS ও ইমেইলে স্বয়ংক্রিয় আপডেট পাবেন।</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CART & CHECKOUT DRAWER (Universal) -->
+    <div id="cart-drawer-overlay" onclick="closeCartDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-pastelBg z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-pink-500"></i><h3 class="font-bold text-base text-cuteCharcoal">আপনার শপিং ব্যাগ</h3></div>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-200 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-gradient-to-r from-pink-100 via-purple-100 to-teal-100 px-4 py-2.5 border-b border-pink-100 text-center">
+            <p id="free-shipping-text" class="text-[11px] font-bold text-cuteCharcoal mb-1">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+            <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden"><div id="free-shipping-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-300 w-0"></div></div>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-4 overflow-y-auto space-y-3"></div>
+        <div class="p-5 bg-white border-t border-pink-100 space-y-3.5 shadow-lg rounded-t-cute">
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-gray-500"><span>পণ্য মূল্য:</span><span id="cart-subtotal" class="font-nunito font-semibold">৳০</span></div>
+                <div class="flex justify-between text-gray-500"><span>ডেলিভারি চার্জ:</span><span id="cart-delivery-charge" class="font-nunito text-teal-600 font-semibold">৳৬০</span></div>
+                <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-2 border-t border-dashed"><span>সর্বমোট মূল্য:</span><span id="cart-total" class="font-nunito text-pink-600 text-base">৳০</span></div>
+            </div>
+            <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-3 pt-1">
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">আপনার নাম *</label><input type="text" id="cust-name" required placeholder="যেমন: সামিরা রহমান" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ফোন নম্বর *</label><input type="tel" id="cust-phone" required placeholder="০১৭XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ডেলিভারি ঠিকানা *</label><textarea id="cust-address" required rows="2" placeholder="আপনার পুরো ঠিকানা লিখুন..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ORDER SUCCESS MODAL -->
+    <div id="success-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+        <div class="bg-white rounded-cute-lg max-w-sm w-full p-7 text-center relative shadow-2xl border border-pink-100 space-y-3.5">
+            <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto shadow-sm"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div>
+            <h3 class="text-xl font-extrabold text-cuteCharcoal">অর্ডার সফল হয়েছে!</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">ধন্যবাদ, <span id="success-cust-name" class="font-bold text-pink-600"></span>! আপনার অর্ডারটি গ্রহণ করা হয়েছে। আমাদের প্রতিনিধি দ্রুত কল করবেন।</p>
+            <div class="bg-pastelPinkBg p-3.5 rounded-2xl text-[11px] text-gray-500 space-y-1">
+                <p>অর্ডার নম্বর: <span class="font-nunito font-bold text-cuteCharcoal">#PX-2026-99</span></p>
+                <p>পেমেন্ট মোড: ক্যাশ অন ডেলিভারি (COD)</p>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold py-2.5 rounded-xl shadow-md hover:from-pink-500 hover:to-purple-500 transition-all text-xs">আরও কেনাকাটা করুন</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let cart = [];
+        let wishlist = [];
+        let trackMode = 'order';
+
+        // Demo order data
+        const demoOrder = {
+            orderId: 'PX-2026-1024',
+            phone: '01700000000',
+            date: '২০ জানুয়ারি, ২০২৬',
+            status: 'ডেলিভারির পথে',
+            statusColor: 'bg-amber-100 text-amber-700 border-amber-200',
+            estimated: '২৩ জানুয়ারি',
+            stepPercent: 75,
+            timelinePercent: 55
+        };
+
+        window.onload = function() {
+            lucide.createIcons();
+        };
+
+        // Tab switch
+        function switchTrackMode(mode) {
+            trackMode = mode;
+            const orderTab = document.getElementById('tab-order');
+            const phoneTab = document.getElementById('tab-phone');
+            const orderField = document.getElementById('field-order');
+            const phoneField = document.getElementById('field-phone');
+
+            if (mode === 'order') {
+                orderTab.classList.add('bg-pink-500', 'text-white');
+                orderTab.classList.remove('bg-transparent', 'text-gray-500');
+                phoneTab.classList.remove('bg-pink-500', 'text-white');
+                phoneTab.classList.add('bg-transparent', 'text-gray-500');
+                orderField.classList.remove('hidden');
+                phoneField.classList.add('hidden');
+            } else {
+                phoneTab.classList.add('bg-pink-500', 'text-white');
+                phoneTab.classList.remove('bg-transparent', 'text-gray-500');
+                orderTab.classList.remove('bg-pink-500', 'text-white');
+                orderTab.classList.add('bg-transparent', 'text-gray-500');
+                phoneField.classList.remove('hidden');
+                orderField.classList.add('hidden');
+            }
+        }
+
+        // Track order
+        function trackOrder(e) {
+            e.preventDefault();
+            const orderInput = document.getElementById('track-order-input').value.trim();
+            const phoneInput = document.getElementById('track-phone-input').value.trim();
+
+            let valid = false;
+            if (trackMode === 'order') {
+                if (orderInput.toUpperCase() === demoOrder.orderId) valid = true;
+            } else {
+                if (phoneInput === demoOrder.phone) valid = true;
+            }
+
+            // Show loading
+            document.getElementById('tracking-result').classList.remove('show');
+            document.getElementById('tracking-loading').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('tracking-loading').classList.add('hidden');
+
+                if (valid) {
+                    // Populate result
+                    document.getElementById('result-order-id').innerText = '#' + demoOrder.orderId;
+                    document.getElementById('result-order-date').innerText = 'অর্ডার তারিখ: ' + demoOrder.date;
+                    const statusBadge = document.getElementById('result-status-badge');
+                    statusBadge.className = 'inline-flex items-center gap-1.5 ' + demoOrder.statusColor + ' text-xs font-bold px-3.5 py-1.5 rounded-full border';
+                    statusBadge.innerHTML = `<i data-lucide="truck" class="w-3.5 h-3.5"></i> ${demoOrder.status}`;
+                    document.getElementById('step-bar').style.width = demoOrder.stepPercent + '%';
+                    document.getElementById('timeline-progress').style.height = demoOrder.timelinePercent + '%';
+
+                    document.getElementById('tracking-result').classList.add('show');
+                    lucide.createIcons();
+                    showToast("অর্ডার পাওয়া গেছে!");
+                } else {
+                    showToast("দুঃখিত! এই তথ্য দিয়ে কোনো অর্ডার পাওয়া যায়নি।");
+                }
+            }, 900);
+        }
+
+        // Reset
+        function resetTracking() {
+            document.getElementById('tracking-result').classList.remove('show');
+            document.getElementById('track-order-input').value = '';
+            document.getElementById('track-phone-input').value = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Copy order ID
+        function copyOrderId() {
+            const text = document.getElementById('result-order-id').innerText.replace('#', '');
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+                lucide.createIcons();
+                showToast("অর্ডার নম্বর কপি হয়েছে!");
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>';
+                    lucide.createIcons();
+                }, 2000);
+            });
+        }
+
+        // Cart drawer
+        function openCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.remove('opacity-0', 'pointer-events-none');
+        }
+        function closeCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        // Toast
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(100%)'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        // Checkout
+        function handleCheckout(event) {
+            event.preventDefault();
+            if (cart.length === 0) { showToast("আপনার শপিং ব্যাগটি খালি!"); return; }
+            const name = document.getElementById('cust-name').value;
+            document.getElementById('success-cust-name').innerText = name;
+            cart = [];
+            document.getElementById('checkout-form').reset();
+            closeCartDrawer();
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            lucide.createIcons();
+        }
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>

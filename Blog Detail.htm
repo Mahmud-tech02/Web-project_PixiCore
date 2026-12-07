@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ব্লগ ডিটেইলস | PixiCore Boutique Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBg: '#FFF5EE',
+                        pastelPinkBg: '#FFF0F5',
+                        pastelMint: '#E8F8F5',
+                        pastelBlue: '#E0F4FF',
+                        pastelRose: '#FFE4E1',
+                        pastelPurple: '#F3E8FF',
+                        cuteCharcoal: '#2D2D2D',
+                        cuteAccentPink: '#FF85A1',
+                        cuteAccentPurple: '#9D4EDD',
+                    },
+                    fontFamily: {
+                        hind: ['"Hind Siliguri"', 'sans-serif'],
+                        nunito: ['"Nunito"', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'cute': '24px',
+                        'cute-lg': '32px',
+                    },
+                    boxShadow: {
+                        'cute-soft': '0 12px 32px -8px rgba(255, 182, 193, 0.25)',
+                        'cute-float': '0 20px 45px -10px rgba(157, 78, 221, 0.15)',
+                        'cute-glow': '0 8px 25px rgba(255, 133, 161, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Nunito', sans-serif;
+            background-color: #FFF5EE;
+            color: #2D2D2D;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF0F5; }
+        ::-webkit-scrollbar-thumb { background: #FFB6C1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF85A1; }
+
+        .truncate-single {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Animations */
+        @keyframes bounceBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+        }
+        .badge-bounce { animation: bounceBadge 0.4s ease-in-out; }
+
+        @keyframes toastIn {
+            from { transform: translateY(100%) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .animate-toast { animation: toastIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        .cute-card { transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .cute-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.28);
+        }
+
+        .gradient-border-pink {
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0F4FF 100%);
+        }
+
+        .gradient-bg-hero {
+            background: radial-gradient(circle at 10% 20%, rgba(255, 228, 225, 0.85) 0%, rgba(232, 248, 245, 0.7) 50%, rgba(243, 232, 255, 0.8) 100%);
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+        }
+
+        .footer-link { position: relative; transition: all 0.25s ease; }
+        .footer-link:hover { color: #FF85A1; transform: translateX(4px); }
+
+        /* === ARTICLE CONTENT STYLING === */
+        .article-content { font-size: 14px; line-height: 1.9; color: #4B5563; }
+        .article-content p { margin-bottom: 1.25rem; }
+        .article-content h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #2D2D2D;
+            margin-top: 2rem;
+            margin-bottom: 0.85rem;
+            line-height: 1.4;
+            position: relative;
+            padding-left: 0.85rem;
+        }
+        .article-content h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, #FF85A1, #9D4EDD);
+        }
+        .article-content h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #2D2D2D;
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+        }
+        .article-content ul, .article-content ol {
+            margin-bottom: 1.25rem;
+            padding-left: 1.5rem;
+        }
+        .article-content ul li {
+            list-style: disc;
+            margin-bottom: 0.5rem;
+        }
+        .article-content ol li {
+            list-style: decimal;
+            margin-bottom: 0.5rem;
+        }
+        .article-content ul li::marker { color: #FF85A1; }
+        .article-content ol li::marker { color: #9D4EDD; font-weight: 700; }
+        .article-content strong { color: #2D2D2D; font-weight: 700; }
+        .article-content blockquote {
+            background: linear-gradient(135deg, #FFF5F8, #F0F8FF);
+            border-left: 4px solid #FF85A1;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+            color: #4B5563;
+            font-weight: 600;
+        }
+        .article-content img {
+            border-radius: 16px;
+            margin: 1.5rem 0;
+            box-shadow: 0 12px 32px -8px rgba(255, 182, 193, 0.3);
+        }
+        .article-content a {
+            color: #FF85A1;
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 133, 161, 0.4);
+            text-underline-offset: 3px;
+            transition: all 0.2s ease;
+        }
+        .article-content a:hover {
+            color: #9D4EDD;
+            text-decoration-color: #9D4EDD;
+        }
+
+        /* === HERO IMAGE === */
+        .article-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+        }
+        .article-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* === SHARE BUTTON === */
+        .share-btn {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .share-btn:hover {
+            transform: translateY(-3px) scale(1.08);
+        }
+
+        /* === COMMENT === */
+        .comment-item {
+            transition: all 0.25s ease;
+        }
+        .comment-item:hover {
+            background: #FFF8FB;
+        }
+
+        /* === TABLE OF CONTENTS === */
+        .toc-link {
+            transition: all 0.25s ease;
+            padding-left: 0.5rem;
+            border-left: 2px solid transparent;
+        }
+        .toc-link:hover {
+            color: #FF85A1;
+            border-left-color: #FF85A1;
+            padding-left: 0.75rem;
+        }
+        .toc-link.active {
+            color: #FF85A1;
+            border-left-color: #FF85A1;
+            padding-left: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* === RELATED CARD === */
+        .related-blog-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(255, 182, 193, 0.3);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .related-blog-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -12px rgba(255, 133, 161, 0.4);
+        }
+        .related-blog-card:hover img {
+            transform: scale(1.08);
+        }
+        .related-blog-card img {
+            transition: transform 0.6s ease;
+        }
+
+        /* Fade in */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+
+        /* Progress bar */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #FF85A1, #9D4EDD);
+            z-index: 60;
+            transition: width 0.1s linear;
+            border-radius: 0 9999px 9999px 0;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Reading Progress Bar -->
+    <div id="reading-progress" class="reading-progress" style="width: 0%"></div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Background Ambient Dots -->
+    <div class="sparkle-dot w-6 h-6 bg-pink-300 opacity-40 top-12 left-10 blur-sm"></div>
+    <div class="sparkle-dot w-10 h-10 bg-purple-300 opacity-30 top-1/3 right-12 blur-sm"></div>
+    <div class="sparkle-dot w-8 h-8 bg-teal-300 opacity-35 bottom-1/4 left-1/4 blur-sm"></div>
+
+    <!-- BREADCRUMB -->
+    <section class="pt-8 pb-4 px-4 sm:px-8 max-w-4xl mx-auto">
+        <nav class="flex items-center gap-1.5 text-[11px] text-gray-500 flex-wrap">
+            <a href="#" class="hover:text-pink-500 transition-colors flex items-center gap-1"><i data-lucide="home" class="w-3 h-3"></i> হোম</a>
+            <i data-lucide="chevron-right" class="w-3 h-3 text-gray-300"></i>
+            <a href="#" class="hover:text-pink-500 transition-colors">ব্লগ</a>
+            <i data-lucide="chevron-right" class="w-3 h-3 text-gray-300"></i>
+            <span class="text-pink-600 font-bold truncate">প্রিমিয়াম কিউট ডেকোর দিয়ে ঘর সাজানোর ৭টি টিপস</span>
+        </nav>
+    </section>
+
+    <!-- ARTICLE HEADER -->
+    <section class="px-4 sm:px-8 max-w-4xl mx-auto">
+        <div class="text-center space-y-4">
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+                <span class="bg-gradient-to-r from-pink-500 to-purple-500 text-white text-[10px] font-extrabold px-3 py-1 rounded-full shadow-md flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i> ডেকোর
+                </span>
+                <span class="bg-teal-100 text-teal-600 text-[10px] font-bold px-3 py-1 rounded-full">ট্রেন্ডিং</span>
+                <span class="bg-purple-100 text-purple-600 text-[10px] font-bold px-3 py-1 rounded-full">ফিচার্ড</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-cuteCharcoal leading-tight">
+                প্রিমিয়াম কিউট ডেকোর দিয়ে ঘর সাজানোর ৭টি সহজ টিপস
+            </h1>
+            <p class="text-sm text-gray-500 leading-relaxed max-w-2xl mx-auto">
+                আপনার ঘরকে আরও আরামদায়ক, নান্দনিক ও প্রাণবন্ত করতে ছোট ছোট পরিবর্তনই যথেষ্ট। জেনে নিন সহজ ৭টি টিপস।
+            </p>
+
+            <!-- Author info -->
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center font-bold text-sm shadow-md">সা</div>
+                <div class="text-left">
+                    <p class="text-sm font-bold text-cuteCharcoal">সামিরা রহমান</p>
+                    <p class="text-[10px] text-gray-400 font-nunito flex items-center gap-2 flex-wrap">
+                        <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ২০ জানুয়ারি, ২০২৬</span>
+                        <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ৫ মিনিট পড়া</span>
+                        <span class="flex items-center gap-1"><i data-lucide="eye" class="w-3 h-3"></i> ১,২৪৭ ভিউ</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HERO IMAGE -->
+    <section class="py-6 px-4 sm:px-8 max-w-5xl mx-auto">
+        <div class="article-hero shadow-cute-float border border-white relative aspect-[16/9]">
+            <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?auto=format&fit=crop&w=1200&q=80" alt="Blog hero">
+            <div class="absolute top-4 right-4 flex flex-col gap-2 z-10">
+                <button onclick="shareArticle('facebook')" class="share-btn w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm text-blue-500 hover:bg-blue-500 hover:text-white flex items-center justify-center shadow-lg" title="ফেসবুকে শেয়ার">
+                    <i data-lucide="facebook" class="w-4 h-4"></i>
+                </button>
+                <button onclick="shareArticle('whatsapp')" class="share-btn w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm text-teal-500 hover:bg-teal-500 hover:text-white flex items-center justify-center shadow-lg" title="হোয়াটসঅ্যাপে শেয়ার">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </button>
+                <button onclick="shareArticle('copy')" class="share-btn w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm text-pink-500 hover:bg-pink-500 hover:text-white flex items-center justify-center shadow-lg" title="লিংক কপি">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ARTICLE CONTENT -->
+    <section class="px-4 sm:px-8 max-w-7xl mx-auto py-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Sidebar left: TOC + share -->
+            <aside class="lg:col-span-3 order-2 lg:order-1 space-y-5">
+
+                <!-- Table of Contents -->
+                <div class="bg-white rounded-cute-lg p-5 shadow-cute-soft border border-pink-100 lg:sticky lg:top-24">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-500 flex items-center justify-center"><i data-lucide="list" class="w-4 h-4"></i></div>
+                        <h3 class="text-sm font-extrabold text-cuteCharcoal">সূচিপত্র</h3>
+                    </div>
+                    <nav class="space-y-1 text-xs text-gray-600">
+                        <a href="#section-1" class="toc-link active block py-1.5">১. সঠিক প্যাস্টেল রঙ নির্বাচন</a>
+                        <a href="#section-2" class="toc-link block py-1.5">২. সফট লাইটের ব্যবহার</a>
+                        <a href="#section-3" class="toc-link block py-1.5">৩. মিনিমাল ডেকোর</a>
+                        <a href="#section-4" class="toc-link block py-1.5">৪. গাছ ও প্রাকৃতিক উপাদান</a>
+                        <a href="#section-5" class="toc-link block py-1.5">৫. টেক্সচার ও ম্যাটেরিয়াল</a>
+                        <a href="#section-6" class="toc-link block py-1.5">৬. ব্যক্তিগত টাচ</a>
+                        <a href="#section-7" class="toc-link block py-1.5">৭. পরিচ্ছন্নতা ও সংগঠন</a>
+                    </nav>
+                </div>
+
+                <!-- Share -->
+                <div class="bg-white rounded-cute-lg p-5 shadow-cute-soft border border-pink-100">
+                    <h3 class="text-sm font-extrabold text-cuteCharcoal mb-3 flex items-center gap-2"><i data-lucide="share-2" class="w-4 h-4 text-pink-500"></i> শেয়ার করুন</h3>
+                    <div class="flex gap-2">
+                        <button onclick="shareArticle('facebook')" class="share-btn w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-500 hover:text-white" title="Facebook"><i data-lucide="facebook" class="w-4 h-4"></i></button>
+                        <button onclick="shareArticle('whatsapp')" class="share-btn w-9 h-9 rounded-full bg-teal-100 text-teal-600 flex items-center justify-center hover:bg-teal-500 hover:text-white" title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+                        <button onclick="shareArticle('twitter')" class="share-btn w-9 h-9 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center hover:bg-gray-800 hover:text-white" title="Twitter"><i data-lucide="twitter" class="w-4 h-4"></i></button>
+                        <button onclick="shareArticle('copy')" class="share-btn w-9 h-9 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-500 hover:text-white" title="Copy Link"><i data-lucide="link" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <!-- Newsletter mini -->
+                <div class="bg-gradient-to-br from-pink-100 via-purple-100 to-teal-100 rounded-cute-lg p-5 shadow-sm border border-white">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="mail" class="w-4 h-4 text-pink-600"></i>
+                        <h3 class="text-sm font-extrabold text-cuteCharcoal">নতুন পোস্ট পান</h3>
+                    </div>
+                    <p class="text-[10px] text-gray-600 leading-relaxed mb-3">নতুন ব্লগ পোস্ট সবার আগে আপনার ইমেইলে পেতে সাবস্ক্রাইব করুন।</p>
+                    <form onsubmit="subscribeMini(event)" class="space-y-2">
+                        <input type="email" required placeholder="আপনার ইমেইল" class="w-full px-3 py-2 rounded-lg border border-pink-200 text-[11px] focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white">
+                        <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold text-[11px] py-2 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-1">
+                            <i data-lucide="send" class="w-3 h-3"></i> সাবস্ক্রাইব
+                        </button>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Main article -->
+            <article class="lg:col-span-9 order-1 lg:order-2">
+                <div class="bg-white rounded-cute-lg p-6 sm:p-8 shadow-cute-soft border border-pink-100">
+                    <div class="article-content">
+
+                        <p class="text-base font-semibold text-cuteCharcoal">
+                            আপনার ঘর শুধু চার দেয়াল নয় — এটি আপনার ব্যক্তিত্বের প্রতিফলন। একটি সুন্দর ও আরামদায়ক ঘর মানসিক প্রশান্তি আনে এবং প্রতিদিনের জীবনকে করে তোলে আরও আনন্দময়। আজ আমরা শেয়ার করব কীভাবে সহজ ৭টি টিপসের মাধ্যমে আপনার ঘরকে করে তুলবেন আরও নান্দনিক, কিউট ও প্রাণবন্ত।
+                        </p>
+
+                        <blockquote>
+                            "একটি সুন্দর ঘর মানে ব্যয়বহুল আসবাব নয় — এটি সঠিক রঙ, আলো আর যত্নের সমন্বয়।"
+                        </blockquote>
+
+                        <h2 id="section-1">১. সঠিক প্যাস্টেল রঙ নির্বাচন</h2>
+                        <p>প্যাস্টেল রঙ ঘরের পরিবেশকে করে তোলে শান্ত ও আরামদায়ক। নরম গোলাপী, মিন্ট সবুজ, ল্যাভেন্ডার ও আকাশি নীল — এই রঙগুলো যেকোনো ঘরে প্রশান্তি এনে দেয়।</p>
+                        <p><strong>টিপস:</strong> একটি দেয়ালে প্যাস্টেল রঙ ব্যবহার করুন এবং বাকি দেয়াল সাদা বা অফ-হোয়াইট রাখুন। এটি ঘরকে বড় দেখাবে এবং রঙের ভারসাম্য বজায় রাখবে।</p>
+                        <ul>
+                            <li><strong>গোলাপী:</strong> বেডরুম বা ড্রেসিং কর্নারের জন্য আদর্শ</li>
+                            <li><strong>মিন্ট সবুজ:</strong> পড়ার ঘর বা কাজের জায়গার জন্য</li>
+                            <li><strong>ল্যাভেন্ডার:</strong> বসার ঘরে প্রশান্তি আনতে</li>
+                            <li><strong>আকাশি নীল:</strong> বাথরুম বা ছোট ঘরে প্রশস্ততার অনুভূতি</li>
+                        </ul>
+
+                        <h2 id="section-2">২. সফট লাইটের ব্যবহার</h2>
+                        <p>আলো যেকোনো ঘরের আত্মা। সাদা ও উজ্জ্বল আলোর পরিবর্তে ওয়ার্ম ও সফট লাইট ব্যবহার করুন। এতে ঘর দেখতে আরামদায়ক ও আমন্ত্রণমূলক লাগে।</p>
+                        <p>টুলিপ ফ্লাওয়ার নাইট ল্যাম্প বা ছোট টেবিল ল্যাম্প ব্যবহার করে ঘরের কোণে উষ্ণ পরিবেশ তৈরি করুন। বিশেষ করে সন্ধ্যায় এই ধরনের লাইট ঘরকে করে তোলে আরও প্রাণবন্ত।</p>
+
+                        <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80" alt="Night lamp">
+
+                        <h2 id="section-3">৩. মিনিমাল ডেকোর</h2>
+                        <p>কম জিনিসে বেশি সৌন্দর্য — এই হলো মিনিমাল ডেকোরের মূলমন্ত্র। ঘরে বেশি আসবাব বা সাজসজ্জা ঠেলে দেওয়ার পরিবর্তে যতটা প্রয়োজন ততটাই রাখুন।</p>
+                        <p>একটি সুন্দর সিরামিক ফুলদানি, কয়েকটি কিউট মগ বা ছোট একটি টেরারিয়ামই যথেষ্ট ঘরের সৌন্দর্য বাড়াতে। মনে রাখবেন, <em>কমই বেশি</em>।</p>
+
+                        <h2 id="section-4">৪. গাছ ও প্রাকৃতিক উপাদান</h2>
+                        <p>ঘরে একটু সবুজ মানেই প্রাণ। ইনডোর প্ল্যান্ট যেমন মানি প্ল্যান্ট, স্নেক প্ল্যান্ট বা ছোট সাকুলেন্ট ব্যবহার করে ঘরের কোণে প্রাকৃতিক সৌন্দর্য যোগ করুন।</p>
+                        <p>প্রাকৃতিক কাঠ, বাঁশ বা মাটি দিয়ে তৈরি ছোট ডেকোর আইটেমও দুর্দান্ত কাজ করে। এগুলো ঘরে এনে দেয় এক ধরনের উষ্ণতা ও নৈসর্গিক অনুভূতি।</p>
+
+                        <h2 id="section-5">৫. টেক্সচার ও ম্যাটেরিয়াল</h2>
+                        <p>একই রঙের ভিন্ন ভিন্ন টেক্সচার ঘরের গভীরতা বাড়ায়। প্যাস্টেল রঙের সাথে সফট কুশন, কটন কম্বল বা সাটিন কভার মিলিয়ে ব্যবহার করুন।</p>
+                        <ul>
+                            <li><strong>কটন:</strong> আরামদায়ক ও প্রাকৃতিক অনুভূতি</li>
+                            <li><strong>সাটিন:</strong> রোমান্টিক ও রিফাইন্ড লুক</li>
+                            <li><strong>উলেন:</strong> শীতে উষ্ণতা ও আরাম</li>
+                            <li><strong>লিনেন:</strong> সাদাসিধা কিন্তু প্রিমিয়াম</li>
+                        </ul>
+
+                        <h2 id="section-6">৬. ব্যক্তিগত টাচ</h2>
+                        <p>আপনার ঘর আপনার গল্প বলুক। আপনার প্রিয় ছবি, শিল্পকর্ম বা ভ্রমণ থেকে সংগ্রহ করা ছোট কোনো জিনিস ঘরের কোথাও রাখুন। এই ব্যক্তিগত আইটেমগুলোই ঘরকে করে তোলে অনন্য।</p>
+                        <p>প্রিয়জনের উপহার বা আপনার হাতে তৈরি কোনো ছোট ডেকোর — এসবই ঘরে যোগ করে আত্মিক উষ্ণতা।</p>
+
+                        <img src="https://images.unsplash.com/photo-1577937927133-66ef06acdf18?auto=format&fit=crop&w=1000&q=80" alt="Decor">
+
+                        <h2 id="section-7">৭. পরিচ্ছন্নতা ও সংগঠন</h2>
+                        <p>যত সুন্দর ডেকোরই হোক, ঘর পরিষ্কার না থাকলে সবকিছুই ম্লান। প্রতিদিন ঘর পরিষ্কার করুন এবং প্রতিটি জিনিস নির্দিষ্ট স্থানে রাখুন।</p>
+                        <p>ডেস্ক অর্গানাইজার, ড্রয়ার স্টোরেজ বা ছোট স্টোরেজ বক্স ব্যবহার করে জিনিসপত্র গুছিয়ে রাখুন। এটি ঘরকে দেখতে আরও বড় ও পরিচ্ছন্ন রাখে।</p>
+
+                        <blockquote>
+                            "পরিচ্ছন্ন ও গোছানো ঘরই সবচেয়ে সুন্দর ঘর।"
+                        </blockquote>
+
+                        <h3>শেষ কথা</h3>
+                        <p>ঘর সাজানো কোনো ব্যয়বহুল কাজ নয় — এটি একটি শিল্প। সঠিক রঙ, আলো, গাছ আর একটু যত্ন দিয়েই আপনি তৈরি করতে পারেন আপনার স্বপ্নের ঘর। PixiCore-এর প্রিমিয়াম প্যাস্টেল ডেকোর কালেকশন থেকে আপনার পছন্দের আইটেম বেছে নিয়ে শুরু করুন এই সুন্দর যাত্রা।</p>
+
+                        <div class="bg-gradient-to-r from-pink-50 to-purple-50 rounded-cute p-4 border border-pink-100 mt-6 flex items-start gap-3">
+                            <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="text-xs font-bold text-cuteCharcoal mb-1">প্রো টিপ</p>
+                                <p class="text-[11px] text-gray-600 leading-relaxed">PixiCore-এর টুলিপ নাইট ল্যাম্প, প্যাস্টেল সিরামিক মগ ও ডেস্ক অর্গানাইজার — সব একসাথে ব্যবহার করে দেখুন। ঘরের সৌন্দর্য কয়েকগুণ বেড়ে যাবে।</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tags & reactions -->
+                    <div class="mt-6 pt-5 border-t border-pink-100">
+                        <div class="flex items-center justify-between flex-wrap gap-3">
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-pastelPinkBg text-pink-600 text-[10px] font-bold px-2.5 py-1 rounded-full">#ডেকোর</span>
+                                <span class="bg-pastelPurple text-purple-600 text-[10px] font-bold px-2.5 py-1 rounded-full">#লাইফস্টাইল</span>
+                                <span class="bg-pastelMint text-teal-600 text-[10px] font-bold px-2.5 py-1 rounded-full">#হোমডেকোর</span>
+                                <span class="bg-pastelBlue text-blue-600 text-[10px] font-bold px-2.5 py-1 rounded-full">#টিপস</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="reactArticle('like')" id="like-btn" class="flex items-center gap-1.5 bg-pink-100 hover:bg-pink-200 text-pink-600 text-xs font-bold px-3 py-1.5 rounded-full transition-all">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                                    <span id="like-count">২৪৭</span>
+                                </button>
+                                <button onclick="reactArticle('save')" id="save-btn" class="flex items-center gap-1.5 bg-purple-100 hover:bg-purple-200 text-purple-600 text-xs font-bold px-3 py-1.5 rounded-full transition-all">
+                                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                                    <span>সেভ</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Author bio -->
+                    <div class="mt-6 bg-gradient-to-br from-pink-50 via-purple-50 to-teal-50 rounded-cute-lg p-5 border border-pink-100">
+                        <div class="flex items-start gap-3">
+                            <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center font-bold text-lg shadow-md flex-shrink-0">সা</div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between flex-wrap gap-2">
+                                    <div>
+                                        <p class="text-sm font-extrabold text-cuteCharcoal">সামিরা রহমান</p>
+                                        <p class="text-[10px] text-gray-500">লাইফস্টাইল রাইটার · PixiCore</p>
+                                    </div>
+                                    <button class="bg-white text-pink-600 text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all border border-pink-100">ফলো করুন</button>
+                                </div>
+                                <p class="text-[11px] text-gray-600 leading-relaxed mt-2">
+                                    সামিরা PixiCore-এর একজন লাইফস্টাইল রাইটার। তিনি ঘর সাজানো, ডেকোর ও প্রিমিয়াম লাইফস্টাইল নিয়ে লিখতে ভালোবাসেন। তার লেখায় থাকে সাধারণের জন্য বিশেষ টিপস।
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="bg-white rounded-cute-lg p-6 sm:p-8 shadow-cute-soft border border-pink-100 mt-6">
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center"><i data-lucide="message-square" class="w-4 h-4"></i></div>
+                        <h3 class="text-base font-extrabold text-cuteCharcoal">মন্তব্য (৩)</h3>
+                    </div>
+
+                    <!-- Comment form -->
+                    <form onsubmit="addComment(event)" class="mb-5 bg-pastelPinkBg rounded-cute p-3.5 border border-pink-100">
+                        <textarea id="comment-input" required rows="3" placeholder="আপনার মন্তব্য লিখুন..." class="w-full px-3 py-2 rounded-lg border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white resize-none"></textarea>
+                        <div class="flex items-center justify-between mt-2 flex-wrap gap-2">
+                            <p class="text-[10px] text-gray-500">আপনার মন্তব্য সম্মানজনক ও গঠনমূলক রাখুন</p>
+                            <button type="submit" class="bg-gradient-to-r from-pink-400 to-purple-400 text-white text-[11px] font-bold px-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all flex items-center gap-1">
+                                <i data-lucide="send" class="w-3 h-3"></i> পোস্ট করুন
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Comments list -->
+                    <div class="space-y-3" id="comments-list">
+                        <div class="comment-item flex gap-3 p-3 rounded-xl border border-pink-50">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">তা</div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between flex-wrap gap-1">
+                                    <p class="text-xs font-bold text-cuteCharcoal">তানভীর আহমেদ</p>
+                                    <span class="text-[10px] text-gray-400 font-nunito">২ ঘণ্টা আগে</span>
+                                </div>
+                                <p class="text-[11px] text-gray-600 leading-relaxed mt-1">অসাধারণ টিপস! টুলিপ ল্যাম্পটা নিয়ে ভাবছিলাম, এখন নিশ্চিত হলাম। ধন্যবাদ।</p>
+                                <button class="text-[10px] text-pink-500 font-bold mt-1.5 flex items-center gap-1"><i data-lucide="reply" class="w-3 h-3"></i> উত্তর দিন</button>
+                            </div>
+                        </div>
+
+                        <div class="comment-item flex gap-3 p-3 rounded-xl border border-pink-50">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-teal-400 to-blue-400 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">নি</div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between flex-wrap gap-1">
+                                    <p class="text-xs font-bold text-cuteCharcoal">নিশাত তাসনিম</p>
+                                    <span class="text-[10px] text-gray-400 font-nunito">৫ ঘণ্টা আগে</span>
+                                </div>
+                                <p class="text-[11px] text-gray-600 leading-relaxed mt-1">প্যাস্টেল রঙের টিপটা দারুণ কাজে লেগেছে। আমার বেডরুমে গোলাপী আর সাদা মিলিয়ে করেছি — অসাধারণ!</p>
+                                <button class="text-[10px] text-pink-500 font-bold mt-1.5 flex items-center gap-1"><i data-lucide="reply" class="w-3 h-3"></i> উত্তর দিন</button>
+                            </div>
+                        </div>
+
+                        <div class="comment-item flex gap-3 p-3 rounded-xl border border-pink-50">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-400 to-pink-400 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">ফা</div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between flex-wrap gap-1">
+                                    <p class="text-xs font-bold text-cuteCharcoal">ফারহান ইসলাম</p>
+                                    <span class="text-[10px] text-gray-400 font-nunito">১ দিন আগে</span>
+                                </div>
+                                <p class="text-[11px] text-gray-600 leading-relaxed mt-1">সত্যিই উপকারী পোস্ট। ডেস্ক অর্গানাইজার ব্যবহার শুরু করেছি, কাজের পরিবেশ অনেক বদলে গেছে।</p>
+                                <button class="text-[10px] text-pink-500 font-bold mt-1.5 flex items-center gap-1"><i data-lucide="reply" class="w-3 h-3"></i> উত্তর দিন</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- RELATED POSTS -->
+    <section class="py-10 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-8 space-y-2">
+            <span class="bg-pink-100 text-pink-600 text-[11px] font-bold px-3.5 py-1 rounded-full uppercase tracking-widest inline-flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> আরও পড়ুন
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-cuteCharcoal">সম্পর্কিত পোস্ট</h2>
+            <p class="text-gray-500 text-xs sm:text-sm">আপনি যেটি পড়ছেন তার সাথে মিলে যায় এমন আরও কিছু লেখা</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="related-posts"></div>
+    </section>
+
+    <!-- PREV/NEXT NAV -->
+    <section class="py-6 px-4 sm:px-8 max-w-4xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="#" class="group bg-white rounded-cute-lg p-4 border border-pink-100 shadow-sm hover:shadow-md transition-all flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-500 flex items-center justify-center flex-shrink-0 group-hover:bg-pink-500 group-hover:text-white transition-all"><i data-lucide="chevron-left" class="w-4 h-4"></i></div>
+                <div class="min-w-0">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">আগের পোস্ট</p>
+                    <p class="text-xs font-bold text-cuteCharcoal truncate-single">প্যাস্টেল রঙের সিরামিক মগ: কেন আপনার সংগ্রহে থাকা উচিত</p>
+                </div>
+            </a>
+            <a href="#" class="group bg-white rounded-cute-lg p-4 border border-pink-100 shadow-sm hover:shadow-md transition-all flex items-center gap-3 sm:flex-row-reverse sm:text-right">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-500 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-500 group-hover:text-white transition-all"><i data-lucide="chevron-right" class="w-4 h-4"></i></div>
+                <div class="min-w-0 flex-grow">
+                    <p class="text-[10px] text-gray-400 font-bold uppercase">পরের পোস্ট</p>
+                    <p class="text-xs font-bold text-cuteCharcoal truncate-single">কাওয়াই মেকানিক্যাল কীবোর্ড: গেমারদের পছন্দ</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="py-8 px-4 sm:px-8 max-w-7xl mx-auto">
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-teal-400 rounded-cute-lg p-8 sm:p-12 text-center shadow-cute-float">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">টিপসগুলো কাজে লাগাতে চান?</h2>
+            <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-xl mx-auto">আমাদের প্রিমিয়াম কালেকশন থেকে পছন্দের ডেকোর ও লাইফস্টাইল পণ্য অর্ডার করুন।</p>
+            <a href="#" class="inline-flex items-center gap-2 mt-5 bg-white text-pink-600 font-bold text-sm px-7 py-3 rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>কালেকশন দেখুন</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- CART & CHECKOUT DRAWER (Universal) -->
+    <div id="cart-drawer-overlay" onclick="closeCartDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-pastelBg z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col justify-between">
+        <div class="p-4 border-b border-pink-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
+            <div class="flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-pink-500"></i><h3 class="font-bold text-base text-cuteCharcoal">আপনার শপিং ব্যাগ</h3></div>
+            <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center hover:bg-pink-200 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="bg-gradient-to-r from-pink-100 via-purple-100 to-teal-100 px-4 py-2.5 border-b border-pink-100 text-center">
+            <p id="free-shipping-text" class="text-[11px] font-bold text-cuteCharcoal mb-1">৳৩,০০০ টাকার কেনাকাটায় ফ্রি ডেলিভারি!</p>
+            <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden"><div id="free-shipping-bar" class="h-full bg-gradient-to-r from-pink-400 to-purple-500 transition-all duration-300 w-0"></div></div>
+        </div>
+        <div id="cart-items-container" class="flex-grow p-4 overflow-y-auto space-y-3"></div>
+        <div class="p-5 bg-white border-t border-pink-100 space-y-3.5 shadow-lg rounded-t-cute">
+            <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between text-gray-500"><span>পণ্য মূল্য:</span><span id="cart-subtotal" class="font-nunito font-semibold">৳০</span></div>
+                <div class="flex justify-between text-gray-500"><span>ডেলিভারি চার্জ:</span><span id="cart-delivery-charge" class="font-nunito text-teal-600 font-semibold">৳৬০</span></div>
+                <div class="flex justify-between font-extrabold text-sm text-cuteCharcoal pt-2 border-t border-dashed"><span>সর্বমোট মূল্য:</span><span id="cart-total" class="font-nunito text-pink-600 text-base">৳০</span></div>
+            </div>
+            <form id="checkout-form" onsubmit="handleCheckout(event)" class="space-y-3 pt-1">
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">আপনার নাম *</label><input type="text" id="cust-name" required placeholder="যেমন: সামিরা রহমান" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ফোন নম্বর *</label><input type="tel" id="cust-phone" required placeholder="০১৭XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300 font-nunito"></div>
+                <div><label class="block text-[11px] font-bold text-gray-600 mb-1">ডেলিভারি ঠিকানা *</label><textarea id="cust-address" required rows="2" placeholder="আপনার পুরো ঠিকানা লিখুন..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea></div>
+                <button type="submit" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 hover:from-pink-500 hover:to-purple-500 text-white font-bold py-3 rounded-xl shadow-cute-glow transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>অর্ডার কনফার্ম করুন (ক্যাশ অন ডেলিভারি)</span></button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ORDER SUCCESS MODAL -->
+    <div id="success-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 flex items-center justify-center p-4">
+        <div class="bg-white rounded-cute-lg max-w-sm w-full p-7 text-center relative shadow-2xl border border-pink-100 space-y-3.5">
+            <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto shadow-sm"><i data-lucide="check-circle-2" class="w-8 h-8"></i></div>
+            <h3 class="text-xl font-extrabold text-cuteCharcoal">অর্ডার সফল হয়েছে!</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">ধন্যবাদ, <span id="success-cust-name" class="font-bold text-pink-600"></span>! আপনার অর্ডারটি গ্রহণ করা হয়েছে। আমাদের প্রতিনিধি দ্রুত কল করবেন।</p>
+            <div class="bg-pastelPinkBg p-3.5 rounded-2xl text-[11px] text-gray-500 space-y-1">
+                <p>অর্ডার নম্বর: <span class="font-nunito font-bold text-cuteCharcoal">#PX-2026-99</span></p>
+                <p>পেমেন্ট মোড: ক্যাশ অন ডেলিভারি (COD)</p>
+            </div>
+            <button onclick="closeSuccessModal()" class="w-full bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold py-2.5 rounded-xl shadow-md hover:from-pink-500 hover:to-purple-500 transition-all text-xs">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let cart = [];
+        let liked = false;
+        let saved = false;
+
+        const relatedPosts = [
+            { id: 2, title: "প্যাস্টেল রঙের সিরামিক মগ: কেন আপনার সংগ্রহে থাকা উচিত", category: "প্রোডাক্ট গাইড", date: "১৮ জানুয়ারি, ২০২৬", image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" },
+            { id: 3, title: "কাওয়াই মেকানিক্যাল কীবোর্ড: গেমারদের পছন্দ", category: "প্রোডাক্ট গাইড", date: "১৫ জানুয়ারি, ২০২৬", image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80" },
+            { id: 4, title: "ঘরে টুলিপ ফ্লাওয়ার নাইট ল্যাম্প ব্যবহারের ৫টি উপকারিতা", category: "ডেকোর", date: "১২ জানুয়ারি, ২০২৬", image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80" }
+        ];
+
+        window.onload = function() {
+            renderRelatedPosts();
+            lucide.createIcons();
+            setupReadingProgress();
+            setupTocHighlight();
+        };
+
+        function renderRelatedPosts() {
+            const container = document.getElementById('related-posts');
+            container.innerHTML = relatedPosts.map(p => `
+                <a href="#" class="related-blog-card block">
+                    <div class="aspect-[16/10] overflow-hidden">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4">
+                        <span class="bg-pink-100 text-pink-600 text-[9px] font-bold px-2 py-0.5 rounded-full inline-block mb-1.5">${p.category}</span>
+                        <h3 class="text-sm font-bold text-cuteCharcoal leading-snug line-clamp-2 mb-1.5">${p.title}</h3>
+                        <p class="text-[10px] text-gray-400 font-nunito flex items-center gap-1"><i data-lucide="calendar" style="width:10px;height:10px;"></i>${p.date}</p>
+                    </div>
+                </a>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // Reading progress bar
+        function setupReadingProgress() {
+            window.addEventListener('scroll', () => {
+                const article = document.querySelector('.article-content');
+                if (!article) return;
+                const rect = article.getBoundingClientRect();
+                const articleTop = rect.top + window.scrollY;
+                const articleHeight = rect.height;
+                const scrolled = window.scrollY - articleTop;
+                const percent = Math.min(100, Math.max(0, (scrolled / articleHeight) * 100));
+                document.getElementById('reading-progress').style.width = percent + '%';
+            });
+        }
+
+        // TOC highlight
+        function setupTocHighlight() {
+            const sections = document.querySelectorAll('.article-content h2[id]');
+            const tocLinks = document.querySelectorAll('.toc-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(s => {
+                    const top = s.offsetTop - 150;
+                    if (window.scrollY >= top) current = s.id;
+                });
+                tocLinks.forEach(l => {
+                    l.classList.remove('active');
+                    if (l.getAttribute('href') === '#' + current) l.classList.add('active');
+                });
+            });
+        }
+
+        // Share
+        function shareArticle(platform) {
+            const url = window.location.href;
+            const title = 'প্রিমিয়াম কিউট ডেকোর দিয়ে ঘর সাজানোর ৭টি সহজ টিপস';
+            if (platform === 'facebook') {
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+            } else if (platform === 'whatsapp') {
+                window.open(`https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`, '_blank');
+            } else if (platform === 'twitter') {
+                window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`, '_blank');
+            } else if (platform === 'copy') {
+                navigator.clipboard.writeText(url).then(() => showToast("লিংক কপি হয়েছে!"));
+            }
+        }
+
+        // Reactions
+        function reactArticle(type) {
+            if (type === 'like') {
+                const btn = document.getElementById('like-btn');
+                const count = document.getElementById('like-count');
+                const icon = btn.querySelector('i');
+                liked = !liked;
+                if (liked) {
+                    btn.classList.remove('bg-pink-100', 'text-pink-600');
+                    btn.classList.add('bg-pink-500', 'text-white');
+                    icon.classList.add('fill-white');
+                    count.innerText = '২৪৮';
+                    showToast("ধন্যবাদ! ভালো লেগেছে");
+                } else {
+                    btn.classList.remove('bg-pink-500', 'text-white');
+                    btn.classList.add('bg-pink-100', 'text-pink-600');
+                    icon.classList.remove('fill-white');
+                    count.innerText = '২৪৭';
+                }
+            } else if (type === 'save') {
+                const btn = document.getElementById('save-btn');
+                saved = !saved;
+                if (saved) {
+                    btn.classList.remove('bg-purple-100', 'text-purple-600');
+                    btn.classList.add('bg-purple-500', 'text-white');
+                    btn.innerHTML = '<i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i><span>সেভড</span>';
+                    showToast("পোস্ট সেভ হয়েছে!");
+                } else {
+                    btn.classList.remove('bg-purple-500', 'text-white');
+                    btn.classList.add('bg-purple-100', 'text-purple-600');
+                    btn.innerHTML = '<i data-lucide="bookmark" class="w-3.5 h-3.5"></i><span>সেভ</span>';
+                }
+                lucide.createIcons();
+            }
+        }
+
+        // Comment
+        function addComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const list = document.getElementById('comments-list');
+            const newComment = document.createElement('div');
+            newComment.className = 'comment-item flex gap-3 p-3 rounded-xl border border-pink-50 fade-in';
+            newComment.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-400 to-purple-400 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">আ</div>
+                <div class="flex-grow">
+                    <div class="flex items-center justify-between flex-wrap gap-1">
+                        <p class="text-xs font-bold text-cuteCharcoal">আপনি</p>
+                        <span class="text-[10px] text-gray-400 font-nunito">এইমাত্র</span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 leading-relaxed mt-1">${text.replace(/</g,'&lt;')}</p>
+                    <button class="text-[10px] text-pink-500 font-bold mt-1.5 flex items-center gap-1"><i data-lucide="reply" class="w-3 h-3"></i> উত্তর দিন</button>
+                </div>`;
+            list.insertBefore(newComment, list.firstChild);
+            input.value = '';
+            lucide.createIcons();
+            showToast("মন্তব্য যোগ হয়েছে!");
+        }
+
+        // Mini newsletter
+        function subscribeMini(e) {
+            e.preventDefault();
+            showToast("সাবস্ক্রাইব সফল! ধন্যবাদ।");
+            e.target.reset();
+        }
+
+        // Cart
+        function openCartDrawer() {
+            document.getElementById('cart-drawer').classList.remove('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.remove('opacity-0', 'pointer-events-none');
+        }
+        function closeCartDrawer() {
+            document.getElementById('cart-drawer').classList.add('translate-x-full');
+            document.getElementById('cart-drawer-overlay').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            const t = document.createElement('div');
+            t.className = 'animate-toast bg-cuteCharcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-pink-300';
+            t.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-pink-400"></i><span>${msg}</span>`;
+            c.appendChild(t);
+            lucide.createIcons();
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(100%)'; setTimeout(() => t.remove(), 300); }, 2500);
+        }
+
+        function handleCheckout(e) {
+            e.preventDefault();
+            if (cart.length === 0) { showToast("আপনার শপিং ব্যাগটি খালি!"); return; }
+            const name = document.getElementById('cust-name').value;
+            document.getElementById('success-cust-name').innerText = name;
+            cart = [];
+            document.getElementById('checkout-form').reset();
+            closeCartDrawer();
+            if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+            document.getElementById('success-modal').classList.remove('opacity-0', 'pointer-events-none');
+            lucide.createIcons();
+        }
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('opacity-0', 'pointer-events-none');
+        }
+    </script>
+</body>
+</html>
